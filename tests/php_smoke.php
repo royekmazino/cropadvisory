@@ -56,6 +56,31 @@ $riceMean = $profiles['crops']['rice']['mean'];
 $kTop = kaggle_rank_crops($riceMean)[0];
 check('kaggle_rank_crops rice centroid ranks rice first', $kTop['label'] === 'rice', $kTop['label']);
 
+// --- Helpers ----------------------------------------------------------------
+check('enum_label problem low_yield', enum_label('problem', 'low_yield') === 'Low yield', enum_label('problem', 'low_yield'));
+check('enum_label stage vegetative', enum_label('stage', 'vegetative') === 'Vegetative (leaf growth)', enum_label('stage', 'vegetative'));
+check('enum_label unknown fallback', enum_label('x', 'foo_bar') === 'Foo bar', enum_label('x', 'foo_bar'));
+check('valid_date accepts real date', valid_date('2026-12-18') === true);
+check('valid_date rejects Feb 30', valid_date('2026-02-30') === false);
+check('valid_date rejects month 13', valid_date('2026-13-01') === false);
+check('valid_date rejects empty', valid_date('') === false);
+check('csv_safe prefixes =', csv_safe('=1+1') === "'=1+1", csv_safe('=1+1'));
+check('csv_safe keeps normal', csv_safe('Normal') === 'Normal');
+check('csv_safe prefixes -', csv_safe('-2') === "'-2", csv_safe('-2'));
+check('field_errors area_ha set on invalid area', !empty($invalid['field_errors']['area_ha']));
+check('field_errors empty on valid input', ($valid['field_errors'] ?? null) === []);
+$kvBad = validate_kaggle_input([
+    'Nitrogen' => 80, 'phosphorus' => 40, 'potassium' => 40, 'temperature' => 26,
+    'humidity' => 150, 'ph' => 6.5, 'rainfall' => 160,
+]);
+check('validate_kaggle_input flags humidity in field_errors', !empty($kvBad['field_errors']['humidity']));
+set_flash('ok', 'Saved');
+set_flash('error', 'Bad');
+$fl = pull_flashes();
+check('flash round-trip count 2', count($fl) === 2, (string)count($fl));
+check('flash round-trip types', ($fl[0]['type'] ?? '') === 'ok' && ($fl[1]['type'] ?? '') === 'error');
+check('pull_flashes clears', pull_flashes() === []);
+
 // --- Summary ----------------------------------------------------------------
 $total = $passed + count($failed);
 if ($failed === []) {

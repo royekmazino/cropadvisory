@@ -191,6 +191,11 @@ function rank_crops(string $soil, string $season, string $water): array {
  */
 function validate_advisory_input(array $in): array {
     $errors = [];
+    $fieldErrors = [];
+    $fail = static function (string $field, string $message) use (&$errors, &$fieldErrors): void {
+        $errors[] = $message;
+        $fieldErrors[$field][] = $message;
+    };
     $data = [
         'farmer_name' => trim((string)($in['farmer_name'] ?? '')),
         'crop'        => (string)($in['crop'] ?? 'rice'),
@@ -201,18 +206,18 @@ function validate_advisory_input(array $in): array {
         'problem'     => (string)($in['problem'] ?? 'none'),
         'area_ha'     => filter_var($in['area_ha'] ?? null, FILTER_VALIDATE_FLOAT),
     ];
-    if (mb_strlen($data['farmer_name']) > 100) $errors[] = 'Farmer name must be 100 characters or less.';
-    if (!isset(crop_catalog()[$data['crop']])) $errors[] = 'Please select a valid crop.';
-    if (!isset(stage_catalog()[$data['stage']])) $errors[] = 'Please select a valid growth stage.';
-    if (!isset(soil_advice_map()[$data['soil']])) $errors[] = 'Please select a valid soil type.';
-    if (!isset(season_advice_map()[$data['season']])) $errors[] = 'Please select a valid season.';
-    if (!isset(WATER_MATCH['high'][$data['water']])) $errors[] = 'Please select a valid water availability.';
-    if (!isset(problem_advice_map()[$data['problem']])) $errors[] = 'Please select a valid problem.';
+    if (mb_strlen($data['farmer_name']) > 100) $fail('farmer_name', 'Farmer name must be 100 characters or less.');
+    if (!isset(crop_catalog()[$data['crop']])) $fail('crop', 'Please select a valid crop.');
+    if (!isset(stage_catalog()[$data['stage']])) $fail('stage', 'Please select a valid growth stage.');
+    if (!isset(soil_advice_map()[$data['soil']])) $fail('soil', 'Please select a valid soil type.');
+    if (!isset(season_advice_map()[$data['season']])) $fail('season', 'Please select a valid season.');
+    if (!isset(WATER_MATCH['high'][$data['water']])) $fail('water', 'Please select a valid water availability.');
+    if (!isset(problem_advice_map()[$data['problem']])) $fail('problem', 'Please select a valid problem.');
     if ($data['area_ha'] === false || $data['area_ha'] < 0.01 || $data['area_ha'] > 1000) {
-        $errors[] = 'Farm area must be a number between 0.01 and 1000 hectares.';
+        $fail('area_ha', 'Farm area must be a number between 0.01 and 1000 hectares.');
         $data['area_ha'] = 1.0;
     }
-    return ['ok' => $errors === [], 'errors' => $errors, 'data' => $data];
+    return ['ok' => $errors === [], 'errors' => $errors, 'data' => $data, 'field_errors' => $fieldErrors];
 }
 
 /** Build the full advisory (ranking + detailed advice) for validated input. */
@@ -267,16 +272,19 @@ function validate_kaggle_input(array $in): array {
         'temperature' => [-10, 60], 'humidity' => [0, 100], 'ph' => [0, 14], 'rainfall' => [0, 2000],
     ];
     $errors = [];
+    $fieldErrors = [];
     $data = [];
     foreach ($ranges as $feature => [$min, $max]) {
         $v = filter_var($in[$feature] ?? null, FILTER_VALIDATE_FLOAT);
         if ($v === false || $v < $min || $v > $max) {
-            $errors[] = "Soil-test input '$feature' must be a number between $min and $max.";
+            $msg = "Soil-test input '$feature' must be a number between $min and $max.";
+            $errors[] = $msg;
+            $fieldErrors[$feature][] = $msg;
         } else {
             $data[$feature] = $v;
         }
     }
-    return ['ok' => $errors === [], 'errors' => $errors, 'data' => $data];
+    return ['ok' => $errors === [], 'errors' => $errors, 'data' => $data, 'field_errors' => $fieldErrors];
 }
 
 /** Rank all 22 Kaggle crops by standardized distance to their centroids. */
