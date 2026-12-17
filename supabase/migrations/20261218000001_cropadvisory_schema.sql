@@ -183,12 +183,12 @@ FROM crops WHERE code = 'rice'
 CREATE TABLE IF NOT EXISTS kaggle_crop_profiles (
   crop_label VARCHAR(30) PRIMARY KEY,
   samples INT NOT NULL,
-  mean_N NUMERIC(8,2), mean_P NUMERIC(8,2), mean_K NUMERIC(8,2),
+  "mean_N" NUMERIC(8,2), "mean_P" NUMERIC(8,2), "mean_K" NUMERIC(8,2),
   mean_temperature NUMERIC(8,3), mean_humidity NUMERIC(8,3),
   mean_ph NUMERIC(6,3), mean_rainfall NUMERIC(8,2)
 );
 
-INSERT INTO kaggle_crop_profiles (crop_label, samples, mean_N, mean_P, mean_K, mean_temperature, mean_humidity, mean_ph, mean_rainfall) VALUES
+INSERT INTO kaggle_crop_profiles (crop_label, samples, "mean_N", "mean_P", "mean_K", mean_temperature, mean_humidity, mean_ph, mean_rainfall) VALUES
  ('apple', 100, 20.8, 134.22, 199.89, 22.6309, 92.3334, 5.9297, 112.6548),
  ('banana', 100, 100.23, 82.01, 50.05, 27.3768, 80.3581, 5.9839, 104.627),
  ('blackgram', 100, 40.02, 67.47, 19.24, 29.9733, 65.1184, 7.134, 67.8842),
