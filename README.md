@@ -85,7 +85,6 @@ equivalent — same `config.php` works unchanged under XAMPP.)
 - **Leaf diagnosis** (`diagnose.php`): upload a leaf photo (validated, max 5 MB) + symptoms → color analysis (GD; runs on local PHP, skipped on Vercel where GD is absent) + likely-disease suggestions; photos stored in the DB and served owner-only via `photo.php`.
 - **Notifications** (`notifications.php`): in-app reminders (7-day follow-up, harvest −7 days) with unread badge. SMS is *not* enabled (needs a provider account; mobile number is stored ready for it).
 - **Growth tracker** (`tracker.php`): log planting/fertilizing/spraying/etc. with inputs; expected harvest computed from crop duration.
-- **Admin/MAO view** (`admin.php`): staff-only counts, advisories by city, account list.
 - **Planting calendar** (`calendar.php`) and **crop field guide** (`library.php`): field-guide cards for the 8 core crops (season, harvest, pH, temperature, water, spacing, pests/diseases/tips) plus plain-language condition chips for the 22 dataset crops used by the soil-test matcher.
 - **CSV export** (`export.php`) of your saved advisories.
 - **Languages:** EN / Tagalog / Bisaya switcher in the nav (?lang=tl / ?lang=ceb, cookie-persisted; interface chrome translated, detailed agronomy text stays English).

@@ -2,7 +2,7 @@
 
 Run against local PHP server:   python tests/http_check.py
 Run against a deployment:       BASE_URL=https://<url> python tests/http_check.py
-Requires the demo/tech accounts to exist in the target database.
+Requires the demo account to exist in the target database.
 """
 import base64
 import http.cookiejar
@@ -188,18 +188,28 @@ def main():
     finally:
         cleanup(created_id, notif_before)
 
-    # 3. Another user cannot open the record
+    # 3. Another user cannot open the record (temporary random farmer account)
     if created_id:
-        jar2 = http.cookiejar.CookieJar()
-        follow2 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar2))
-        raw2 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar2), NoRedirect())
-        c2, loc2 = login(raw2, "tech", "tech1234")
-        if c2 == 302:
-            _, other_html = get(follow2, f"/app.php?record={created_id}")
-            check("other account gets 'Record not found'", "Record not found" in other_html)
-            check("other account sees no record data", "HTTP Test" not in other_html)
-        else:
-            check("tech login works", False, f"{c2} {loc2}")
+        other_user = "othertest_" + uuid.uuid4().hex[:8]
+        other_pw = "OtherPass123!"
+        try:
+            ph = php_run("echo password_hash('" + other_pw + "', PASSWORD_DEFAULT);")
+            php_run("require 'includes/db.php'; $p = db_pdo(); "
+                    "$s = $p->prepare('INSERT INTO users (name, username, email, password_hash) VALUES (?, ?, ?, ?)'); "
+                    f"$s->execute(['Other Test', '{other_user}', '{other_user}@example.test', '{ph}']);")
+            jar2 = http.cookiejar.CookieJar()
+            follow2 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar2))
+            raw2 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar2), NoRedirect())
+            c2, loc2 = login(raw2, other_user, other_pw)
+            if c2 == 302:
+                _, other_html = get(follow2, f"/app.php?record={created_id}")
+                check("other account gets 'Record not found'", "Record not found" in other_html)
+                check("other account sees no record data", "HTTP Test" not in other_html)
+            else:
+                check("other account login works", False, f"{c2} {loc2}")
+        finally:
+            php_run("require 'includes/db.php'; $p = db_pdo(); "
+                    f"$p->prepare('DELETE FROM users WHERE username = ?')->execute(['{other_user}']);")
     else:
         check("other account gets 'Record not found'", False, "no record created to test")
 

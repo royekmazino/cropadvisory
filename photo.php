@@ -1,7 +1,7 @@
 <?php
 /**
  * Serve a stored diagnosis photo from the database (diagnosis_photos).
- * Owner or agricultural staff (technician/admin) only; 404 otherwise.
+ * Owner only; 404 for everyone else.
  */
 declare(strict_types=1);
 require __DIR__ . '/includes/helpers.php';
@@ -25,8 +25,7 @@ try {
         http_response_code(404);
         exit('Not found');
     }
-    $isStaff = in_array($user['role'] ?? 'farmer', ['admin', 'technician'], true);
-    if ((int)$ownerId !== (int)$user['id'] && !$isStaff) {
+    if ((int)$ownerId !== (int)$user['id']) {
         http_response_code(404);
         exit('Not found');
     }

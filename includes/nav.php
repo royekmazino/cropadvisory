@@ -43,7 +43,6 @@ $navGroups = [
         ['settings.php', 'settings', 'nav_settings'],
     ],
 ];
-$isStaff = $navUser && in_array($navUser['role'] ?? 'farmer', ['admin', 'technician'], true);
 $navRole = enum_label('role', $navUser['role'] ?? 'farmer');
 ?>
 <a class="skip-link" href="#main"><?= h(t('skip_to_content')) ?></a>
@@ -62,10 +61,6 @@ $navRole = enum_label('role', $navUser['role'] ?? 'farmer');
         </a>
       <?php endforeach; ?>
     <?php endforeach; ?>
-    <?php if ($isStaff): ?>
-      <p class="side-label">Office</p>
-      <a class="side-link" href="admin.php"<?= $navActive('admin.php') ?>><i data-lucide="shield" aria-hidden="true"></i> <?= h(t('nav_admin')) ?></a>
-    <?php endif; ?>
   </nav>
   <div class="sidebar-foot">
     <div id="lowdata-slot"></div>
