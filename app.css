@@ -345,6 +345,23 @@ form.inline-form{display:inline-flex;margin:0;padding:0;border:0;background:none
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
 
+/* ---------- Crop field guide (library) ---------- */
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 22px}
+.guide-card{margin:0;display:flex;flex-direction:column;gap:13px}
+.guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.guide-head h2{margin:0;font-size:1.32rem}
+.guide-sci{margin:2px 0 0;font-size:.84rem;color:var(--muted);font-style:italic}
+.guide-facts{gap:10px 18px}
+.guide-water{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:.92rem;line-height:1.5;color:var(--ink-2)}
+.guide-water svg.lucide{color:#2f7ea8;margin-top:2px;flex:none}
+.guide-card .panel{margin-top:auto}
+.guide-card .panel-body p{font-size:.9rem;line-height:1.55;margin:0 0 6px}
+.guide-mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:14px 0 0}
+.guide-mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.guide-mini h3{margin:0 0 8px;font-size:1rem}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;background:var(--green-tint);color:var(--ink-2);border-radius:999px;padding:3px 9px;font-size:.76rem;font-weight:500;white-space:nowrap}
+
 /* ---------- Photo ---------- */
 .photo{border-radius:12px;border:1px solid var(--line);max-width:320px;width:100%;display:block}
 
@@ -504,6 +521,8 @@ footer{text-align:center;color:var(--faint);font-size:.8rem;padding:18px 16px 28
   .crops{padding-bottom:46px}
   .landing-footer{padding:24px 16px 30px}
   .auth-card{padding:22px 18px 20px}
+  .guide-grid{grid-template-columns:1fr}
+  .guide-mini-grid{grid-template-columns:1fr}
   .auth-head{gap:8px}
   .auth-head .brand{font-size:1.06rem;gap:7px}
   .auth-head .brand-mark{width:28px;height:28px}
@@ -593,8 +612,6 @@ div:focus-within > label{color:var(--green)}
 
 /* ---------- Utilities ---------- */
 .bar-wrap{max-width:640px}
-.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin:0 0 18px}
-.price-grid .card{margin:0}
 .mb-0{margin-bottom:0!important}
 .mb-8{margin:0 0 8px!important}
 .mb-10{margin-bottom:10px!important}

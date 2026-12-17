@@ -16,7 +16,7 @@ function t(string $key): string {
         $dict = [
             'en' => [
                 'nav_home' => 'Home', 'nav_advisory' => 'Get Advisory', 'nav_saved' => 'Saved Advisories',
-                'nav_tracker' => 'Growth Tracker', 'nav_prices' => 'Market Prices', 'nav_consult' => 'Consultation',
+                'nav_tracker' => 'Growth Tracker',
                 'nav_diagnose' => 'Diagnose Crop', 'nav_calendar' => 'Planting Calendar', 'nav_library' => 'Crop Library',
                 'nav_settings' => 'Settings', 'nav_notifications' => 'Notifications', 'nav_admin' => 'Admin',
                 'nav_logout' => 'Logout', 'nav_login' => 'Login', 'nav_register' => 'Create Account',
@@ -41,7 +41,7 @@ function t(string $key): string {
             ],
             'tl' => [
                 'nav_home' => 'Bahay', 'nav_advisory' => 'Kumuha ng Payo', 'nav_saved' => 'Naka-save na Payo',
-                'nav_tracker' => 'Tagasubay ng Paglaki', 'nav_prices' => 'Presyo sa Palengke', 'nav_consult' => 'Konsultasyon',
+                'nav_tracker' => 'Tagasubay ng Paglaki',
                 'nav_diagnose' => 'Suriin ang Pananim', 'nav_calendar' => 'Kalendaryo ng Pagtatanim', 'nav_library' => 'Aklatan ng Pananim',
                 'nav_settings' => 'Mga Setting', 'nav_notifications' => 'Mga Abiso', 'nav_admin' => 'Admin',
                 'nav_logout' => 'Mag-logout', 'nav_login' => 'Mag-login', 'nav_register' => 'Gumawa ng Account',
@@ -66,7 +66,7 @@ function t(string $key): string {
             ],
             'ceb' => [
                 'nav_home' => 'Balay', 'nav_advisory' => 'Pangayo og Tambag', 'nav_saved' => 'Na-save nga mga Tambag',
-                'nav_tracker' => 'Tagasubay sa Pagtubo', 'nav_prices' => 'Presyo sa Merkado', 'nav_consult' => 'Konsultasyon',
+                'nav_tracker' => 'Tagasubay sa Pagtubo',
                 'nav_diagnose' => 'Susiha ang Tanim', 'nav_calendar' => 'Kalendaryo sa Pagtanom', 'nav_library' => 'Library sa Tanim',
                 'nav_settings' => 'Mga Setting', 'nav_notifications' => 'Mga Pahibalo', 'nav_admin' => 'Admin',
                 'nav_logout' => 'Mag-logout', 'nav_login' => 'Mag-login', 'nav_register' => 'Paghimo og Account',

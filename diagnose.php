@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
                 $result = $suggestion;
-                $notice = 'Diagnosis saved #' . $diagId . '. A technician can also review your photo via Consultation.';
+                $notice = 'Diagnosis saved #' . $diagId . '. For confirmation, show the leaf to your Municipal Agriculture Office technician.';
             } catch (PDOException $e) {
                 error_log('CropAdvisory diagnosis insert failed: ' . $e->getMessage());
                 $errors[] = 'Could not save diagnosis. Please try again.';
@@ -152,7 +152,7 @@ if ($pdo !== null) {
 <title>Diagnose Crop — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -167,7 +167,7 @@ if ($pdo !== null) {
 <form method="post" action="diagnose.php" enctype="multipart/form-data" class="card">
   <?= csrf_field() ?>
   <h2>Photo-based crop check</h2>
-  <p class="hint mb-14">Upload a clear photo of the sick leaf (JPG/PNG/WEBP, max 5 MB) and tick what you see. The system analyzes the photo's colors and matches your symptoms to likely diseases for your crop. This is a guide, not a lab diagnosis — a technician can confirm via <a href="consult.php">Consultation</a>.</p>
+  <p class="hint mb-14">Upload a clear photo of the sick leaf (JPG/PNG/WEBP, max 5 MB) and tick what you see. The system analyzes the photo's colors and matches your symptoms to likely diseases for your crop. This is a guide, not a lab diagnosis — bring a sample to your Municipal Agriculture Office technician for confirmation.</p>
   <div class="grid">
     <div><label for="crop_code"><?= h(t('crop_plan')) ?></label><select id="crop_code" name="crop_code">
       <?php foreach (crop_catalog() as $code => $c): ?><option value="<?= h($code) ?>"><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
@@ -213,6 +213,6 @@ if ($pdo !== null) {
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

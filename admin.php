@@ -14,7 +14,6 @@ $count = static function (string $sql) use ($pdo) {
 };
 $usersTotal = $count('SELECT COUNT(*) FROM users');
 $recordsTotal = $count('SELECT COUNT(*) FROM advisory_records');
-$pendingConsult = $count("SELECT COUNT(*) FROM consultations WHERE status = 'Pending'");
 $diagnosesTotal = $count('SELECT COUNT(*) FROM diagnoses');
 $byCity = [];
 $userRows = [];
@@ -34,7 +33,7 @@ $maxCity = $byCity ? max(array_column($byCity, 'n')) : 1;
 <title>Admin / MAO — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -46,7 +45,6 @@ $maxCity = $byCity ? max(array_column($byCity, 'n')) : 1;
 <section class="stats-grid">
   <div class="stat-card"><span class="stat-icon"><i data-lucide="users" aria-hidden="true"></i></span><strong><?= h((string)$usersTotal) ?></strong><small>Registered accounts</small></div>
   <div class="stat-card"><span class="stat-icon"><i data-lucide="notebook-pen" aria-hidden="true"></i></span><strong><?= h((string)$recordsTotal) ?></strong><small>Saved advisories</small></div>
-  <div class="stat-card"><span class="stat-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span><strong><?= h((string)$pendingConsult) ?></strong><small>Pending consultations</small></div>
   <div class="stat-card"><span class="stat-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span><strong><?= h((string)$diagnosesTotal) ?></strong><small>Leaf diagnoses submitted</small></div>
 </section>
 
@@ -60,7 +58,6 @@ $maxCity = $byCity ? max(array_column($byCity, 'n')) : 1;
       <span><?= h($r['n']) ?></span></div>
   <?php endforeach; ?>
   </div>
-  <div class="form-actions"><a class="btn btn-secondary" href="consult.php"><i data-lucide="messages-square" aria-hidden="true"></i> Open consultation inbox</a></div>
 </section>
 
 <section class="card">
@@ -83,6 +80,6 @@ $maxCity = $byCity ? max(array_column($byCity, 'n')) : 1;
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

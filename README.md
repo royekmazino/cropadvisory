@@ -83,12 +83,10 @@ equivalent — same `config.php` works unchanged under XAMPP.)
 - **Soil-test presets:** one click fills typical N/P/K/pH values per soil type.
 - **Random Forest predictor:** `POST /api/ml` in the Python service (99.5% held-out; centroid ranking remains in PHP).
 - **Leaf diagnosis** (`diagnose.php`): upload a leaf photo (validated, max 5 MB) + symptoms → color analysis (GD) + likely-disease suggestions; photos saved for technician review.
-- **Market prices** (`prices.php`): per-market price table + weekly trend bars. Seeded values are **sample/reference data** — replace with real market prices before operational use.
 - **Notifications** (`notifications.php`): in-app reminders (7-day follow-up, harvest −7 days) with unread badge. SMS is *not* enabled (needs a provider account; mobile number is stored ready for it).
 - **Growth tracker** (`tracker.php`): log planting/fertilizing/spraying/etc. with inputs; expected harvest computed from crop duration.
-- **Expert consultation** (`consult.php`): book/message Municipal Agriculturist/specialists; technician accounts (`role`) reply in-app.
 - **Admin/MAO view** (`admin.php`): staff-only counts, advisories by city, account list.
-- **Planting calendar** (`calendar.php`) and **crop library** (`library.php`, all 22 Kaggle crops' ideal ranges).
+- **Planting calendar** (`calendar.php`) and **crop field guide** (`library.php`): field-guide cards for the 8 core crops (season, harvest, pH, temperature, water, spacing, pests/diseases/tips) plus plain-language condition chips for the 22 dataset crops used by the soil-test matcher.
 - **CSV export** (`export.php`) of your saved advisories.
 - **Languages:** EN / Tagalog / Bisaya switcher in the nav (?lang=tl / ?lang=ceb, cookie-persisted; interface chrome translated, detailed agronomy text stays English).
 - **Offline/low-data:** service worker (`sw.js`) caches the app shell; *Low-data* toggle (bottom-right) hides photos for weak connections.

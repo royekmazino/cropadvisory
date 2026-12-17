@@ -139,7 +139,7 @@ Validate `index.php` output (view-source) or `demo.html` at <https://validator.w
 and record addressed errors here. demo.html is a complete standalone document for this check.
 
 ## 9. Limitations & future work
-Expert-assigned scores; no soil-test/lab data, weather feed, or market prices; Philippine
+Expert-assigned scores; no soil-test/lab data in the training set and no live weather feed in the model inputs; Philippine
 season generalizations only; advisory is guidance, not a substitute for DA/Municipal
 Agriculture Office advice. Future: learned ranking from real yield records, soil-test input,
 perennial/area logic, farmer accounts with hashed passwords if multi-user scope is approved.
