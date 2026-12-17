@@ -65,25 +65,23 @@ $cityDefault = (string)($currentUser['city'] ?? '');
 
 <?php foreach ($errors as $e): ?><div class="error" role="alert"><?= h($e) ?></div><?php endforeach; ?>
 
-<form method="post" action="soiltest.php" class="card form-card">
+<form method="post" action="soiltest.php" class="card">
   <?= csrf_field() ?>
-  <div class="panel" style="border-top:0;padding:0">
-    <h2 class="mt-0">Soil test &amp; weather</h2>
-    <p class="hint mt-0">No soil test yet? Use your city weather for temperature, humidity and rainfall, and fill sample values for the rest.</p>
-    <div class="weather-row">
-      <div class="grow"><label for="k-city">Your city (for weather auto-fill)</label>
-        <input id="k-city" type="text" placeholder="e.g. Lucena, Quezon" value="<?= h($cityDefault) ?>"></div>
-      <button type="button" class="btn-secondary btn-sm" id="weather-btn"><i data-lucide="cloud-sun" aria-hidden="true"></i> Use city weather</button>
-      <button type="button" class="btn-secondary btn-sm" id="presets-btn"><i data-lucide="flask-conical" aria-hidden="true"></i> Fill sample values</button>
-    </div>
-    <p class="hint" id="weather-note" aria-live="polite">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
-    <div class="weather-picks" id="weather-picks" hidden></div>
-    <div class="grid mt-12">
-      <?php foreach ($features as $name => $f): ?>
-        <div><label for="<?= h($f['id']) ?>"><?= h($f['label']) ?></label>
-          <input id="<?= h($f['id']) ?>" name="<?= h($name) ?>" type="number" step="any" min="<?= h($f['min']) ?>" max="<?= h($f['max']) ?>" inputmode="decimal" value="<?= h($values[$name]) ?>" placeholder="<?= h($f['placeholder']) ?>"<?= $errAttr($name) ?>><?= $errMsg($name) ?></div>
-      <?php endforeach; ?>
-    </div>
+  <h2 class="mt-0">Soil test &amp; weather</h2>
+  <p class="hint mt-0">No soil test yet? Use your city weather for temperature, humidity and rainfall, and fill sample values for the rest.</p>
+  <div class="weather-row">
+    <div class="grow"><label for="k-city">Your city (for weather auto-fill)</label>
+      <input id="k-city" type="text" placeholder="e.g. Lucena, Quezon" value="<?= h($cityDefault) ?>"></div>
+    <button type="button" class="btn-secondary btn-sm" id="weather-btn"><i data-lucide="cloud-sun" aria-hidden="true"></i> Use city weather</button>
+    <button type="button" class="btn-secondary btn-sm" id="presets-btn"><i data-lucide="flask-conical" aria-hidden="true"></i> Fill sample values</button>
+  </div>
+  <p class="hint" id="weather-note" aria-live="polite">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
+  <div class="weather-picks" id="weather-picks" hidden></div>
+  <div class="grid mt-12">
+    <?php foreach ($features as $name => $f): ?>
+      <div><label for="<?= h($f['id']) ?>"><?= h($f['label']) ?></label>
+        <input id="<?= h($f['id']) ?>" name="<?= h($name) ?>" type="number" step="any" min="<?= h($f['min']) ?>" max="<?= h($f['max']) ?>" inputmode="decimal" value="<?= h($values[$name]) ?>" placeholder="<?= h($f['placeholder']) ?>"<?= $errAttr($name) ?>><?= $errMsg($name) ?></div>
+    <?php endforeach; ?>
   </div>
   <div class="form-actions">
     <button type="submit" class="btn-block btn-lg"><i data-lucide="flask-conical" aria-hidden="true"></i> Rank 22 crops</button>
