@@ -22,7 +22,7 @@
 | 4. `app.php` controller (PRG) | DONE | 4f33340 | `python tests/http_check.py` 14/14 PASS |
 | 5. `app.php` view + JS renderer | DONE | 6f5bc14 | Edge screenshots 1440/1024/768/390, empty/error/result |
 | 6. Motion + CSS cleanup | DONE | 05be169 | reveal + page-exit removed; tokens in place |
-| UI rebuild (ad-hoc, user request) | DONE | cb5bbc2 | Rebuilt UI from scratch as "field companion": new `app.css`, self-hosted Zilla Slab + IBM Plex Sans/Mono, sidebar app shell, rewritten markup for landing/auth/app/records/detail/tracker/consult/diagnose/calendar/library/prices/farms/settings/notifications/admin; fixed `sw.js` (no HTML caching, v2 cache, `?v=4` assets) after stale-CSS bug; enum labels + fixed unstyled bar charts, nested cards, inline styles. Verified 1440/390 screenshots of all pages; smoke 24/24, http_check 14/14, page smoke 13/13. |
+| UI rebuild (ad-hoc, user request) | DONE | 2eaa033 | Rebuilt UI from scratch as "field companion": new `app.css`, self-hosted Zilla Slab + IBM Plex Sans/Mono, sidebar app shell, rewritten markup for landing/auth/app/records/detail/tracker/consult/diagnose/calendar/library/prices/farms/settings/notifications/admin; fixed `sw.js` (no HTML caching, v2 cache, `?v=4` assets) after stale-CSS bug; enum labels + fixed unstyled bar charts, nested cards, inline styles. Verified 1440/390 screenshots of all pages; smoke 24/24, http_check 14/14, page smoke 13/13. |
 | 7. `prepare_data.py` PHP output | TODO | | |
 | 8. Notices, enum labels, crop code | TODO | | |
 | 9. Diagnose/consult/tracker | TODO | | |
