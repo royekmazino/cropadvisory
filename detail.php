@@ -40,72 +40,116 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $row !== null && $pdo !== null) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Advisory Record — CropAdvisory</title>
-<meta name="theme-color" content="#0e4a2f">
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
-<div class="page-head">
-  <h1>Advisory record</h1>
-  <p class="hint">Saved advisory details, notes, and status.</p>
+<div class="page-head-row">
+  <div class="page-head">
+    <h1>Advisory record</h1>
+    <p class="hint">Saved advisory details, notes, and status.</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="records.php"><i data-lucide="arrow-left" aria-hidden="true"></i> All records</a>
 </div>
-<?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
+<?php if ($notice !== ''): ?><div class="ok" role="status"><?= h($notice) ?></div><?php endif; ?>
 
 <?php if ($pdo === null): ?>
   <div class="notice">Database not connected — see README.md for XAMPP setup.</div>
 <?php elseif ($row === null): ?>
   <div class="error">Record not found. <a href="records.php">Back to records</a></div>
 <?php else: ?>
+  <?php
+    $calc = build_advisory([
+        'crop' => strtolower(strtok($row['crop_name'], ' (')),
+        'stage' => $row['growth_stage'], 'soil' => $row['soil_type'],
+        'season' => $row['season'], 'water' => $row['water_availability'],
+        'problem' => $row['problem'], 'area_ha' => (float)$row['area_ha'],
+    ]);
+  ?>
   <section class="card">
-    <h2>Record #<?= h($row['id']) ?> — <?= h($row['crop_name']) ?></h2>
+    <div class="record-head">
+      <div>
+        <h2><?= h($row['crop_name']) ?></h2>
+        <p class="meta">Record #<?= h($row['id']) ?> · saved <?= h($row['created_at']) ?> · <span class="badge<?= $row['status'] === 'Done' ? '' : ' badge-yellow' ?>"><?= h(enum_label('status', $row['status'])) ?></span></p>
+      </div>
+      <div class="score-badge" aria-label="Suitability score <?= h($row['suitability_score']) ?> out of 100">
+        <strong><?= h(rtrim(rtrim(number_format((float)$row['suitability_score'], 1), '0'), '.')) ?></strong>
+        <span>suitability</span>
+      </div>
+    </div>
     <div class="kv">
       <div><b>Farmer</b><?= h($row['farmer_name'] ?: '—') ?></div>
-      <div><b>Scientific name</b><?= h($row['scientific']) ?></div>
-      <div><b>Stage / Soil / Season</b><?= h($row['growth_stage']) ?> · <?= h(str_replace('_', ' ', $row['soil_type'])) ?> · <?= h($row['season']) ?></div>
-      <div><b>Water availability</b><?= h($row['water_availability']) ?></div>
-      <div><b>Problem</b><?= h($row['problem']) ?></div>
+      <div><b>Scientific name</b><i><?= h($row['scientific']) ?></i></div>
+      <div><b>Growth stage</b><?= h(enum_label('stage', $row['growth_stage'])) ?></div>
+      <div><b>Soil</b><?= h(enum_label('soil', $row['soil_type'])) ?></div>
+      <div><b>Season</b><?= h(enum_label('season', $row['season'])) ?></div>
+      <div><b>Water availability</b><?= h(enum_label('water', $row['water_availability'])) ?></div>
+      <div><b>Problem</b><?= h(enum_label('problem', $row['problem'])) ?></div>
       <div><b>Area</b><?= h($row['area_ha']) ?> ha</div>
-      <div><b>Suitability score</b><?= h($row['suitability_score']) ?> (<?= h($row['top_recommendation']) ?> ranked first)</div>
-      <div><b>Harvest</b><?= h($row['harvest_days']) ?></div>
-      <div><b>Created</b><?= h($row['created_at']) ?></div>
+      <div><b>Harvest window</b><?= h($row['harvest_days']) ?></div>
+      <div><b>Top pick for these conditions</b><?= h($row['top_recommendation']) ?></div>
     </div>
-    <?php
-      $calc = build_advisory([
-          'crop' => strtolower(strtok($row['crop_name'], ' (')),
-          'stage' => $row['growth_stage'], 'soil' => $row['soil_type'],
-          'season' => $row['season'], 'water' => $row['water_availability'],
-          'problem' => $row['problem'], 'area_ha' => (float)$row['area_ha'],
-      ]);
-    ?>
-    <p><b>Stage advice:</b> <?= h($calc['stage_advice']) ?></p>
-    <p><b>Soil advice:</b> <?= h($calc['soil_advice']) ?></p>
-    <p><b>Season advice:</b> <?= h($calc['season_advice']) ?></p>
-    <p><b>Problem advice:</b> <?= h($calc['problem_advice']) ?></p>
-    <p><b>Pests:</b> <?= h($row['pests']) ?> · <b>Diseases:</b> <?= h($row['diseases']) ?></p>
-    <p><b>Tips:</b> <?= h($row['tips']) ?></p>
-    <p class="hint"><?= h($calc['fertilizer_note']) ?></p>
+
+    <div class="advice-grid">
+      <div class="advice-item">
+        <h3>Stage — <?= h($calc['stage_label']) ?></h3>
+        <p><?= h($calc['stage_advice']) ?></p>
+      </div>
+      <div class="advice-item">
+        <h3>Soil — <?= h(enum_label('soil', $row['soil_type'])) ?></h3>
+        <p><?= h($calc['soil_advice']) ?></p>
+      </div>
+      <div class="advice-item">
+        <h3>Season — <?= h(enum_label('season', $row['season'])) ?></h3>
+        <p><?= h($calc['season_advice']) ?></p>
+      </div>
+      <div class="advice-item">
+        <h3>Problem — <?= h(enum_label('problem', $row['problem'])) ?></h3>
+        <p><?= h($calc['problem_advice']) ?></p>
+      </div>
+      <div class="advice-item">
+        <h3>Pests and diseases</h3>
+        <p><b>Pests:</b> <?= h($row['pests']) ?><br><b>Diseases:</b> <?= h($row['diseases']) ?></p>
+      </div>
+      <div class="advice-item">
+        <h3>Field tips</h3>
+        <p><?= h($row['tips']) ?></p>
+      </div>
+    </div>
+
+    <div class="callout"><strong>Fertilizer plan:</strong> <?= h($calc['fertilizer_note']) ?></div>
+    <?php if (trim((string)$row['notes']) !== ''): ?>
+      <div class="callout callout-neutral"><strong>Your notes:</strong> <?= h($row['notes']) ?></div>
+    <?php endif; ?>
+
+    <div class="result-actions no-print">
+      <a class="btn btn-secondary" href="records.php">Back to saved advisories</a>
+      <a class="btn btn-secondary" href="app.php">New advisory</a>
+    </div>
   </section>
 
-  <form method="post" action="detail.php?id=<?= h($row['id']) ?>">
+  <form method="post" action="detail.php?id=<?= h($row['id']) ?>" class="card">
     <?= csrf_field() ?>
     <h2>Update record</h2>
     <div class="grid">
       <div><label for="status">Status</label>
         <select id="status" name="status">
-          <option <?= $row['status'] === 'For monitoring' ? 'selected' : '' ?>>For monitoring</option>
-          <option <?= $row['status'] === 'Done' ? 'selected' : '' ?>>Done</option>
+          <option value="For monitoring" <?= $row['status'] === 'For monitoring' ? 'selected' : '' ?>>For monitoring</option>
+          <option value="Done" <?= $row['status'] === 'Done' ? 'selected' : '' ?>>Done</option>
         </select></div>
-      <div><label for="notes">Notes (max 500 chars)</label>
-        <input id="notes" name="notes" type="text" maxlength="500" value="<?= h($row['notes']) ?>"></div>
+      <div><label for="notes">Notes (max 500 characters)</label>
+        <input id="notes" name="notes" type="text" maxlength="500" value="<?= h($row['notes']) ?>" placeholder="e.g. Applied first urea side-dressing"></div>
     </div>
-    <p><button type="submit">Save changes</button></p>
+    <div class="form-actions">
+      <button type="submit"><i data-lucide="save" aria-hidden="true"></i> Save changes</button>
+    </div>
   </form>
 <?php endif; ?>
 </main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

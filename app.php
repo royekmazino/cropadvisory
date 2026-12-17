@@ -204,23 +204,20 @@ $areaText = $result !== null
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Get an advisory — CropAdvisory</title>
-<meta name="theme-color" content="#0e4a2f">
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap app-wrap">
   <div class="page-head">
-    <div>
-      <h1>Get an advisory</h1>
-      <p class="hint">Tell us about your farm and we will rank the best crops and compute the fertilizer for your stage and area.</p>
-    </div>
+    <h1>Get an advisory</h1>
+    <p class="hint">Tell us about your farm and we will rank the best crops and compute the fertilizer for your stage and area.</p>
   </div>
 
   <?php if ($dbWarning): ?>
-    <div class="notice">Database not connected — showing built-in crop data and results will not be saved.
-    Start XAMPP (Apache + MySQL), import <b>database.sql</b>, and copy <b>includes/config.example.php</b> to <b>includes/config.php</b> (see README.md).</div>
+    <div class="notice">Database not connected — showing built-in crop data and results will not be saved. Start XAMPP (Apache + MySQL), import <b>database.sql</b>, and copy <b>includes/config.example.php</b> to <b>includes/config.php</b> (see README.md).</div>
   <?php endif; ?>
 
   <?php foreach ($flashes as $f): ?>
@@ -245,10 +242,10 @@ $areaText = $result !== null
 
   <div class="work-grid<?= $result !== null ? ' has-result' : '' ?>">
     <div class="work-col">
-      <form id="advisory-form" method="post" action="app.php">
+      <form id="advisory-form" method="post" action="app.php" class="card form-card">
         <?= csrf_field() ?>
 
-        <section class="card form-card">
+        <section class="form-section">
           <h2>Crop &amp; farm</h2>
           <div class="grid">
             <div>
@@ -268,8 +265,9 @@ $areaText = $result !== null
             <div>
               <label for="stage"><?= h(t('growth_stage')) ?></label>
               <select id="stage" name="stage"<?= $errAttr('stage') ?>>
+                <?php $stageShort = ['seedling' => 'Seedling', 'vegetative' => 'Vegetative', 'flowering' => 'Flowering', 'fruiting' => 'Fruiting']; ?>
                 <?php foreach (stage_catalog() as $code => $s): ?>
-                  <option value="<?= h($code) ?>" <?= $values['stage'] === $code ? 'selected' : '' ?>><?= h($s['label']) ?></option>
+                  <option value="<?= h($code) ?>" <?= $values['stage'] === $code ? 'selected' : '' ?>><?= h($stageShort[$code] ?? $s['label']) ?></option>
                 <?php endforeach; ?>
               </select>
               <?= $errMsg('stage') ?>
@@ -303,8 +301,8 @@ $areaText = $result !== null
               <label for="water"><?= h(t('water_availability')) ?></label>
               <select id="water" name="water"<?= $errAttr('water') ?>>
                 <option value="low" <?= $values['water'] === 'low' ? 'selected' : '' ?>>Low (rain-fed)</option>
-                <option value="medium" <?= $values['water'] === 'medium' ? 'selected' : '' ?>>Medium (some irrigation)</option>
-                <option value="high" <?= $values['water'] === 'high' ? 'selected' : '' ?>>High (reliable irrigation)</option>
+                <option value="medium" <?= $values['water'] === 'medium' ? 'selected' : '' ?>>Medium (some)</option>
+                <option value="high" <?= $values['water'] === 'high' ? 'selected' : '' ?>>High (reliable)</option>
               </select>
               <?= $errMsg('water') ?>
             </div>
@@ -334,41 +332,45 @@ $areaText = $result !== null
           </div>
         </section>
 
-        <details class="card detail-panel">
-          <summary><span class="summary-title"><i data-lucide="map-pin" aria-hidden="true"></i> Farm location <span class="optional">Optional</span></span></summary>
-          <div class="grid">
-            <div><label for="province"><?= h(t('province')) ?></label>
-              <input id="province" name="province" type="text" maxlength="80" value="<?= h($location['province']) ?>" placeholder="e.g. Quezon"></div>
-            <div><label for="city"><?= h(t('city')) ?></label>
-              <input id="city" name="city" type="text" maxlength="80" value="<?= h($location['city']) ?>" placeholder="e.g. Lucena"></div>
-            <div><label for="barangay"><?= h(t('barangay')) ?></label>
-              <input id="barangay" name="barangay" type="text" maxlength="80" value="<?= h($location['barangay']) ?>" placeholder="e.g. Mayao Crossing"></div>
+        <details class="panel">
+          <summary><i data-lucide="map-pin" aria-hidden="true"></i> Farm location <span class="opt">Optional</span><i data-lucide="chevron-down" class="chev" aria-hidden="true"></i></summary>
+          <div class="panel-body">
+            <div class="grid">
+              <div><label for="province"><?= h(t('province')) ?></label>
+                <input id="province" name="province" type="text" maxlength="80" value="<?= h($location['province']) ?>" placeholder="e.g. Quezon"></div>
+              <div><label for="city"><?= h(t('city')) ?></label>
+                <input id="city" name="city" type="text" maxlength="80" value="<?= h($location['city']) ?>" placeholder="e.g. Lucena"></div>
+              <div><label for="barangay"><?= h(t('barangay')) ?></label>
+                <input id="barangay" name="barangay" type="text" maxlength="80" value="<?= h($location['barangay']) ?>" placeholder="e.g. Mayao Crossing"></div>
+            </div>
           </div>
         </details>
 
-        <details class="card detail-panel"<?= $soilTestOpen ? ' open' : '' ?>>
-          <summary><span class="summary-title"><i data-lucide="flask-conical" aria-hidden="true"></i> Soil-test data <span class="optional">Optional · ranks 22 crops</span></span></summary>
-          <p class="hint">Fill in all 7 values to rank 22 crops for your soil. No soil test yet? Use your city weather for temperature, humidity and rainfall, and fill sample values for the rest.</p>
-          <div class="weather-row">
-            <div class="grow"><label for="k-city"><i data-lucide="cloud-sun" aria-hidden="true"></i> Your city (weather auto-fill)</label>
-              <input id="k-city" type="text" placeholder="e.g. Lucena, Quezon" value="<?= h($location['city'] ?: ($currentUser['city'] ?? '')) ?>"></div>
-            <button type="button" class="btn-secondary" id="weather-btn"><i data-lucide="cloud-sun" aria-hidden="true"></i> Use my city weather</button>
-            <button type="button" class="btn-secondary" id="presets-btn"><i data-lucide="flask-conical" aria-hidden="true"></i> Fill sample values</button>
-          </div>
-          <p class="hint" id="weather-note">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
-          <div class="grid">
-            <div><label for="k-Nitrogen">Nitrogen N (kg/ha)</label><input id="k-Nitrogen" name="Nitrogen" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['Nitrogen']) ?>" placeholder="e.g. 90"<?= $errAttr('Nitrogen') ?>><?= $errMsg('Nitrogen') ?></div>
-            <div><label for="k-phosphorus">Phosphorus P (kg/ha)</label><input id="k-phosphorus" name="phosphorus" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['phosphorus']) ?>" placeholder="e.g. 42"<?= $errAttr('phosphorus') ?>><?= $errMsg('phosphorus') ?></div>
-            <div><label for="k-potassium">Potassium K (kg/ha)</label><input id="k-potassium" name="potassium" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['potassium']) ?>" placeholder="e.g. 43"<?= $errAttr('potassium') ?>><?= $errMsg('potassium') ?></div>
-            <div><label for="k-temperature">Temperature (°C)</label><input id="k-temperature" name="temperature" type="number" step="any" min="-10" max="60" inputmode="decimal" value="<?= h($kaggleValues['temperature']) ?>" placeholder="e.g. 25"<?= $errAttr('temperature') ?>><?= $errMsg('temperature') ?></div>
-            <div><label for="k-humidity">Humidity (%)</label><input id="k-humidity" name="humidity" type="number" step="any" min="0" max="100" inputmode="decimal" value="<?= h($kaggleValues['humidity']) ?>" placeholder="e.g. 80"<?= $errAttr('humidity') ?>><?= $errMsg('humidity') ?></div>
-            <div><label for="k-ph">Soil pH</label><input id="k-ph" name="ph" type="number" step="any" min="0" max="14" inputmode="decimal" value="<?= h($kaggleValues['ph']) ?>" placeholder="e.g. 6.5"<?= $errAttr('ph') ?>><?= $errMsg('ph') ?></div>
-            <div><label for="k-rainfall">Rainfall (mm)</label><input id="k-rainfall" name="rainfall" type="number" step="any" min="0" max="2000" inputmode="decimal" value="<?= h($kaggleValues['rainfall']) ?>" placeholder="e.g. 200"<?= $errAttr('rainfall') ?>><?= $errMsg('rainfall') ?></div>
+        <details class="panel"<?= $soilTestOpen ? ' open' : '' ?>>
+          <summary><i data-lucide="flask-conical" aria-hidden="true"></i> Soil-test data <span class="opt">Optional · ranks 22 crops</span><i data-lucide="chevron-down" class="chev" aria-hidden="true"></i></summary>
+          <div class="panel-body">
+            <p class="hint mt-0">Fill in all 7 values to rank 22 crops for your soil. No soil test yet? Use your city weather for temperature, humidity and rainfall, and fill sample values for the rest.</p>
+            <div class="weather-row">
+              <div class="grow"><label for="k-city">Your city (for weather auto-fill)</label>
+                <input id="k-city" type="text" placeholder="e.g. Lucena, Quezon" value="<?= h($location['city'] ?: ($currentUser['city'] ?? '')) ?>"></div>
+              <button type="button" class="btn-secondary btn-sm" id="weather-btn"><i data-lucide="cloud-sun" aria-hidden="true"></i> Use city weather</button>
+              <button type="button" class="btn-secondary btn-sm" id="presets-btn"><i data-lucide="flask-conical" aria-hidden="true"></i> Fill sample values</button>
+            </div>
+            <p class="hint" id="weather-note">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
+            <div class="grid mt-12">
+              <div><label for="k-Nitrogen">Nitrogen N (kg/ha)</label><input id="k-Nitrogen" name="Nitrogen" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['Nitrogen']) ?>" placeholder="e.g. 90"<?= $errAttr('Nitrogen') ?>><?= $errMsg('Nitrogen') ?></div>
+              <div><label for="k-phosphorus">Phosphorus P (kg/ha)</label><input id="k-phosphorus" name="phosphorus" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['phosphorus']) ?>" placeholder="e.g. 42"<?= $errAttr('phosphorus') ?>><?= $errMsg('phosphorus') ?></div>
+              <div><label for="k-potassium">Potassium K (kg/ha)</label><input id="k-potassium" name="potassium" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['potassium']) ?>" placeholder="e.g. 43"<?= $errAttr('potassium') ?>><?= $errMsg('potassium') ?></div>
+              <div><label for="k-temperature">Temperature (°C)</label><input id="k-temperature" name="temperature" type="number" step="any" min="-10" max="60" inputmode="decimal" value="<?= h($kaggleValues['temperature']) ?>" placeholder="e.g. 25"<?= $errAttr('temperature') ?>><?= $errMsg('temperature') ?></div>
+              <div><label for="k-humidity">Humidity (%)</label><input id="k-humidity" name="humidity" type="number" step="any" min="0" max="100" inputmode="decimal" value="<?= h($kaggleValues['humidity']) ?>" placeholder="e.g. 80"<?= $errAttr('humidity') ?>><?= $errMsg('humidity') ?></div>
+              <div><label for="k-ph">Soil pH</label><input id="k-ph" name="ph" type="number" step="any" min="0" max="14" inputmode="decimal" value="<?= h($kaggleValues['ph']) ?>" placeholder="e.g. 6.5"<?= $errAttr('ph') ?>><?= $errMsg('ph') ?></div>
+              <div><label for="k-rainfall">Rainfall (mm)</label><input id="k-rainfall" name="rainfall" type="number" step="any" min="0" max="2000" inputmode="decimal" value="<?= h($kaggleValues['rainfall']) ?>" placeholder="e.g. 200"<?= $errAttr('rainfall') ?>><?= $errMsg('rainfall') ?></div>
+            </div>
           </div>
         </details>
 
         <div class="form-actions">
-          <button type="submit" class="btn-primary">Get my advisory <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+          <button type="submit" class="btn-block btn-lg">Get my advisory <i data-lucide="arrow-right" aria-hidden="true"></i></button>
         </div>
       </form>
     </div>
@@ -377,14 +379,12 @@ $areaText = $result !== null
       <?php if ($kaggleRanking !== null): ?>
         <section class="card kaggle-card">
           <h2><i data-lucide="flask-conical" aria-hidden="true"></i> Soil-test match — 22 crops</h2>
-          <div class="top-pick"><i data-lucide="trophy" aria-hidden="true"></i> <b>Top match for your soil:</b>
-            <?= h(ucfirst($kaggleRanking[0]['label'])) ?> — <?= h($kaggleRanking[0]['score']) ?></div>
-          <p class="hint">Matched against per-crop averages from the 2,200-row crop dataset using N/P/K, temperature, humidity, pH and rainfall. Score = 100 / (1 + standardized distance).</p>
+          <div class="top-pick"><i data-lucide="trophy" aria-hidden="true"></i> <span><b>Top match for your soil:</b> <?= h(ucfirst($kaggleRanking[0]['label'])) ?> — <?= h($kaggleRanking[0]['score']) ?></span></div>
+          <p class="hint mb-10">Matched against per-crop averages from the 2,200-row crop dataset using N/P/K, temperature, humidity, pH and rainfall. Score = 100 / (1 + standardized distance).</p>
           <?php foreach ($kaggleRanking as $i => $r): ?>
             <div class="bar-row">
               <span><?= h(ucfirst($r['label'])) ?></span>
-              <span class="bar-track"><span class="bar-fill<?= $i === 0 ? ' top' : '' ?>"
-                style="display:block;width:<?= h((string)(int)round($r['score'])) ?>%"></span></span>
+              <span class="bar-track"><span class="bar-fill<?= $i === 0 ? ' top' : '' ?>" style="display:block;width:<?= h((string)(int)round($r['score'])) ?>%"></span></span>
               <span><?= h($r['score']) ?></span>
             </div>
           <?php endforeach; ?>
@@ -397,79 +397,79 @@ $areaText = $result !== null
           <div class="result-head">
             <div>
               <h2 id="results-title">Advisory for <?= h($result['crop']['name']) ?></h2>
-              <p class="muted"><?= h($result['stage_label']) ?> · <?= h($areaText) ?> ha<?= $result['input']['farmer_name'] !== '' ? ' · ' . h($result['input']['farmer_name']) : '' ?></p>
+              <p class="meta"><?= h($result['stage_label']) ?> · <?= h($areaText) ?> ha<?= $result['input']['farmer_name'] !== '' ? ' · ' . h($result['input']['farmer_name']) : '' ?></p>
             </div>
             <div class="score-badge" aria-label="Suitability score <?= h($result['chosen_score']) ?> out of 100, <?= h($result['chosen_rating']) ?>">
               <strong><?= h($result['chosen_score']) ?></strong>
               <span><?= h($result['chosen_rating']) ?></span>
             </div>
           </div>
+          <div class="result-body">
+            <div class="kpi-row" aria-label="Fertilizer needed for this stage and area">
+              <div class="kpi"><span>Nitrogen (N)</span><strong><?= h($result['fertilizer']['N']) ?> kg</strong></div>
+              <div class="kpi"><span>Phosphorus (P₂O₅)</span><strong><?= h($result['fertilizer']['P']) ?> kg</strong></div>
+              <div class="kpi"><span>Potassium (K₂O)</span><strong><?= h($result['fertilizer']['K']) ?> kg</strong></div>
+            </div>
 
-          <div class="kpi-row" aria-label="Fertilizer needed for this stage and area">
-            <div class="kpi"><span>Nitrogen (N)</span><strong><?= h($result['fertilizer']['N']) ?> kg</strong></div>
-            <div class="kpi"><span>Phosphorus (P₂O₅)</span><strong><?= h($result['fertilizer']['P']) ?> kg</strong></div>
-            <div class="kpi"><span>Potassium (K₂O)</span><strong><?= h($result['fertilizer']['K']) ?> kg</strong></div>
-          </div>
+            <h3>Crop ranking for your conditions</h3>
+            <div class="rank-list">
+              <?php foreach ($result['ranking'] as $i => $r): ?>
+                <div class="rank-row<?= $r['code'] === $result['crop_code'] ? ' is-chosen' : '' ?>">
+                  <span class="rank-name"><?= h($r['name']) ?><?= $r['code'] === $result['crop_code'] ? ' <small>(chosen)</small>' : '' ?></span>
+                  <span class="rank-track" aria-hidden="true"><span class="rank-fill<?= $i === 0 ? ' top' : '' ?>" style="width:<?= h((string)$r['score']) ?>%"></span></span>
+                  <span class="rank-score"><?= h($r['score']) ?></span>
+                  <span class="rank-rating"><?= h($r['rating']) ?></span>
+                </div>
+              <?php endforeach; ?>
+            </div>
 
-          <h3>Crop ranking for your conditions</h3>
-          <div class="rank-list">
-            <?php foreach ($result['ranking'] as $i => $r): ?>
-              <div class="rank-row<?= $r['code'] === $result['crop_code'] ? ' is-chosen' : '' ?>">
-                <span class="rank-name"><?= h($r['name']) ?><?= $r['code'] === $result['crop_code'] ? ' <small>(chosen)</small>' : '' ?></span>
-                <span class="rank-track" aria-hidden="true"><span class="rank-fill<?= $i === 0 ? ' top' : '' ?>" style="width:<?= h((string)$r['score']) ?>%"></span></span>
-                <span class="rank-score"><?= h($r['score']) ?></span>
-                <span class="rank-rating"><?= h($r['rating']) ?></span>
-              </div>
-            <?php endforeach; ?>
-          </div>
+            <details class="advice-block" open>
+              <summary>Fertilizer advice</summary>
+              <p><?= h($result['fertilizer_note']) ?></p>
+            </details>
+            <details class="advice-block" open>
+              <summary>Stage — <?= h($result['stage_label']) ?></summary>
+              <p><?= h($result['stage_advice']) ?></p>
+            </details>
+            <details class="advice-block" open>
+              <summary>Soil — <?= h(enum_label('soil', $result['input']['soil'])) ?></summary>
+              <p><?= h($result['soil_advice']) ?></p>
+            </details>
+            <details class="advice-block" open>
+              <summary>Season — <?= h(enum_label('season', $result['input']['season'])) ?></summary>
+              <p><?= h($result['season_advice']) ?></p>
+            </details>
+            <details class="advice-block" open>
+              <summary>Problem — <?= h(enum_label('problem', $result['input']['problem'])) ?></summary>
+              <p><?= h($result['problem_advice']) ?></p>
+            </details>
+            <details class="advice-block" open>
+              <summary>Pests, diseases and tips</summary>
+              <p><b>Pests:</b> <?= h($result['crop']['pests']) ?></p>
+              <p><b>Diseases:</b> <?= h($result['crop']['diseases']) ?></p>
+              <p><b>Tips:</b> <?= h($result['crop']['tips']) ?></p>
+            </details>
 
-          <details class="advice-block" open>
-            <summary>Fertilizer advice</summary>
-            <p><?= h($result['fertilizer_note']) ?></p>
-          </details>
-          <details class="advice-block" open>
-            <summary>Stage — <?= h($result['stage_label']) ?></summary>
-            <p><?= h($result['stage_advice']) ?></p>
-          </details>
-          <details class="advice-block" open>
-            <summary>Soil — <?= h(enum_label('soil', $result['input']['soil'])) ?></summary>
-            <p><?= h($result['soil_advice']) ?></p>
-          </details>
-          <details class="advice-block" open>
-            <summary>Season — <?= h(enum_label('season', $result['input']['season'])) ?></summary>
-            <p><?= h($result['season_advice']) ?></p>
-          </details>
-          <details class="advice-block" open>
-            <summary>Problem — <?= h(enum_label('problem', $result['input']['problem'])) ?></summary>
-            <p><?= h($result['problem_advice']) ?></p>
-          </details>
-          <details class="advice-block" open>
-            <summary>Pests, diseases and tips</summary>
-            <p><b>Pests:</b> <?= h($result['crop']['pests']) ?></p>
-            <p><b>Diseases:</b> <?= h($result['crop']['diseases']) ?></p>
-            <p><b>Tips:</b> <?= h($result['crop']['tips']) ?></p>
-          </details>
-
-          <div class="result-actions no-print">
-            <button type="button" class="btn-secondary" onclick="window.print()"><i data-lucide="printer" aria-hidden="true"></i> Print / save this advisory</button>
-            <?php if ($savedId !== null): ?>
-              <a class="btn btn-secondary" href="detail.php?id=<?= h($savedId) ?>">View saved record</a>
-            <?php endif; ?>
-            <a class="btn btn-secondary" href="app.php">New advisory</a>
+            <div class="result-actions no-print">
+              <button type="button" class="btn-secondary" onclick="window.print()"><i data-lucide="printer" aria-hidden="true"></i> Print / save this advisory</button>
+              <?php if ($savedId !== null): ?>
+                <a class="btn btn-secondary" href="detail.php?id=<?= h($savedId) ?>">View saved record</a>
+              <?php endif; ?>
+              <a class="btn btn-secondary" href="app.php">New advisory</a>
+            </div>
           </div>
         </section>
       <?php elseif ($kaggleRanking === null): ?>
         <section class="card empty-result">
-          <span class="leaf-icon"><i data-lucide="leaf" aria-hidden="true"></i></span>
+          <span class="empty-icon"><i data-lucide="leaf" aria-hidden="true"></i></span>
           <h2><?= h(t('empty_result_heading')) ?></h2>
-          <p>Fill in <b>Crop &amp; farm</b> and click <b>Get my advisory</b>. Your crop ranking and personalized advisory will appear here.</p>
+          <p>Fill in <b>Crop &amp; farm</b> and click <b>Get my advisory</b>. Your crop ranking and fertilizer plan will show up on this side.</p>
         </section>
       <?php endif; ?>
     </div>
   </div>
 </main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

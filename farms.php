@@ -45,10 +45,14 @@ if ($pdo !== null) {
 ?>
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Farms — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Farms — CropAdvisory</title>
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css"></head>
+<link rel="stylesheet" href="app.css?v=4">
+</head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
@@ -56,46 +60,53 @@ if ($pdo !== null) {
   <h1>My farms</h1>
   <p class="hint">Save farm profiles to fill the advisory form in one click.</p>
 </div>
-  <?php foreach ($errors as $e): ?><div class="error"><?= h($e) ?></div><?php endforeach; ?>
-  <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
-  <form method="post" action="farms.php">
-    <?= csrf_field() ?>
-    <h2><i data-lucide="map-pin"></i> Add a farm</h2>
-    <div class="grid">
-      <div><label for="name">Farm name</label><input id="name" name="name" required maxlength="100" placeholder="e.g. Home field, Upland plot"></div>
-      <div><label for="province"><?= h(t('province')) ?></label><input id="province" name="province" maxlength="80" value="<?= h($currentUser['province'] ?? '') ?>"></div>
-      <div><label for="city"><?= h(t('city')) ?></label><input id="city" name="city" maxlength="80" value="<?= h($currentUser['city'] ?? '') ?>"></div>
-      <div><label for="barangay"><?= h(t('barangay')) ?></label><input id="barangay" name="barangay" maxlength="80" value="<?= h($currentUser['barangay'] ?? '') ?>"></div>
-      <div><label for="soil_type"><?= h(t('soil_type')) ?></label><select id="soil_type" name="soil_type">
-        <option value="loamy">Loamy</option><option value="clay">Clay</option><option value="sandy">Sandy</option><option value="clay_loam">Clay loam</option></select></div>
-      <div><label for="season"><?= h(t('season')) ?></label><select id="season" name="season">
-        <option value="wet">Wet</option><option value="dry" selected>Dry</option><option value="transition">Transition</option></select></div>
-      <div><label for="water_availability"><?= h(t('water_availability')) ?></label><select id="water_availability" name="water_availability">
-        <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
-      <div><label for="area_ha"><?= h(t('farm_area')) ?></label><input id="area_ha" name="area_ha" type="number" step="0.01" min="0.01" max="1000" value="1" required></div>
-    </div>
-    <p><button type="submit"><i data-lucide="save"></i> Save farm</button></p>
-  </form>
+<?php foreach ($errors as $e): ?><div class="error" role="alert"><?= h($e) ?></div><?php endforeach; ?>
+<?php if ($notice !== ''): ?><div class="ok" role="status"><?= h($notice) ?></div><?php endif; ?>
 
-  <section class="card">
-    <h2>Your farms</h2>
-    <?php if ($farms === []): ?><p class="hint">No farms yet. Add your first farm above — it will appear as a one-click preset on the advisory form.</p><?php endif; ?>
-    <div class="table-scroll"><table>
-      <thead><tr><th>Name</th><th>Location</th><th>Soil / Season / Water</th><th>Area</th><th>Actions</th></tr></thead>
-      <tbody>
-      <?php foreach ($farms as $f): ?>
-        <tr><td><strong><?= h($f['name']) ?></strong></td>
-          <td><?= h(trim(implode(', ', array_filter([$f['barangay'], $f['city'], $f['province']])))) ?></td>
-          <td><?= h(str_replace('_', ' ', $f['soil_type'])) ?> / <?= h($f['season']) ?> / <?= h($f['water_availability']) ?></td>
-          <td><?= h($f['area_ha']) ?> ha</td>
-          <td><form class="inline-form" method="post" action="farms.php" data-confirm="Delete this farm? Past advisories linked to it will keep their data (farm link cleared).">
-            <?= csrf_field() ?><input type="hidden" name="delete_id" value="<?= h($f['id']) ?>">
-            <button class="btn btn-danger" type="submit"><i data-lucide="trash-2"></i> Delete</button></form></td></tr>
-      <?php endforeach; ?>
-      </tbody></table></div>
-  </section>
+<form method="post" action="farms.php" class="card">
+  <?= csrf_field() ?>
+  <h2>Add a farm</h2>
+  <div class="grid">
+    <div><label for="name">Farm name</label><input id="name" name="name" required maxlength="100" placeholder="e.g. Home field, Upland plot"></div>
+    <div><label for="province"><?= h(t('province')) ?></label><input id="province" name="province" maxlength="80" value="<?= h($currentUser['province'] ?? '') ?>"></div>
+    <div><label for="city"><?= h(t('city')) ?></label><input id="city" name="city" maxlength="80" value="<?= h($currentUser['city'] ?? '') ?>"></div>
+    <div><label for="barangay"><?= h(t('barangay')) ?></label><input id="barangay" name="barangay" maxlength="80" value="<?= h($currentUser['barangay'] ?? '') ?>"></div>
+    <div><label for="soil_type"><?= h(t('soil_type')) ?></label><select id="soil_type" name="soil_type">
+      <option value="loamy">Loamy</option><option value="clay">Clay</option><option value="sandy">Sandy</option><option value="clay_loam">Clay loam</option></select></div>
+    <div><label for="season"><?= h(t('season')) ?></label><select id="season" name="season">
+      <option value="wet">Wet (Jun–Nov)</option><option value="dry" selected>Dry (Dec–May)</option><option value="transition">Transition</option></select></div>
+    <div><label for="water_availability"><?= h(t('water_availability')) ?></label><select id="water_availability" name="water_availability">
+      <option value="low">Low (rain-fed)</option><option value="medium" selected>Medium (some irrigation)</option><option value="high">High (reliable irrigation)</option></select></div>
+    <div><label for="area_ha"><?= h(t('farm_area')) ?></label><input id="area_ha" name="area_ha" type="number" step="0.01" min="0.01" max="1000" value="1" required></div>
+  </div>
+  <div class="form-actions"><button type="submit"><i data-lucide="save" aria-hidden="true"></i> Save farm</button></div>
+</form>
+
+<section class="card">
+  <h2>Your farms</h2>
+  <?php if ($farms === []): ?><p class="hint mb-0">No farms yet. Add your first farm above — it will appear as a one-click preset on the advisory form.</p><?php endif; ?>
+  <?php if ($farms !== []): ?>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Name</th><th>Location</th><th>Soil</th><th>Season</th><th>Water</th><th>Area</th><th>Actions</th></tr></thead>
+    <tbody>
+    <?php foreach ($farms as $f): ?>
+      <tr>
+        <td><strong><?= h($f['name']) ?></strong></td>
+        <td><?= h(trim(implode(', ', array_filter([$f['barangay'], $f['city'], $f['province']]))) ?: '—') ?></td>
+        <td><?= h(enum_label('soil', $f['soil_type'])) ?></td>
+        <td><?= h(enum_label('season', $f['season'])) ?></td>
+        <td><?= h(enum_label('water', $f['water_availability'])) ?></td>
+        <td class="num"><?= h($f['area_ha']) ?> ha</td>
+        <td class="td-actions"><form class="inline-form" method="post" action="farms.php" data-confirm="Delete this farm? Past advisories linked to it will keep their data (farm link cleared).">
+          <?= csrf_field() ?><input type="hidden" name="delete_id" value="<?= h($f['id']) ?>">
+          <button class="btn btn-danger btn-sm" type="submit"><i data-lucide="trash-2" aria-hidden="true"></i> Delete</button></form></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody></table></div>
+  <?php endif; ?>
+</section>
 </main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
-<script src="assets/vendor/lucide.min.js"></script><script src="app.js"></script>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

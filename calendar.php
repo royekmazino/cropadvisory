@@ -17,15 +17,19 @@ $PLANTING = [
     'eggplant' => [11, 12, 1, 2],
     'okra'     => [2, 3, 4, 5, 8, 9, 10],
 ];
-$MONTHS = ['Ja', 'Fe', 'Ma', 'Ap', 'My', 'Ju', 'Jl', 'Au', 'Se', 'Oc', 'No', 'De'];
+$MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 $nowMonth = (int)date('n');
 ?>
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Planting Calendar — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planting Calendar — CropAdvisory</title>
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css"></head>
+<link rel="stylesheet" href="app.css?v=4">
+</head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
@@ -33,24 +37,31 @@ $nowMonth = (int)date('n');
   <h1>Planting calendar</h1>
   <p class="hint">Indicative planting months for the core crops in the Philippines.</p>
 </div>
-  <section class="card">
-    <h2>When to plant (Philippines)</h2>
-    <p class="hint">Green cells = best planting months for each crop. Mango months mark flower-induction period (harvest usually Apr–Jun). Always adjust to your local rain onset and your Municipal Agriculture Office calendar. Current month highlighted.</p>
-    <div class="table-scroll"><table>
-      <thead><tr><th>Crop</th><?php foreach ($MONTHS as $i => $m): ?><th<?= ($i + 1) === $nowMonth ? ' style="outline:2px solid var(--accent)"' : '' ?>><?= h($m) ?></th><?php endforeach; ?><th>Harvest</th></tr></thead>
-      <tbody>
-      <?php foreach ($PLANTING as $code => $months): $c = crop_catalog()[$code]; ?>
-        <tr><td><strong><?= h($c['name']) ?></strong></td>
-        <?php for ($m = 1; $m <= 12; $m++): ?>
-          <td<?= in_array($m, $months, true) ? ' style="background:#bfe3c2;font-weight:800;color:var(--green)"' : '' ?>><?= in_array($m, $months, true) ? '✓' : '·' ?></td>
+<section class="card">
+  <h2>When to plant</h2>
+  <p class="hint mb-10">Adjust to your local rain onset and your Municipal Agriculture Office calendar. Mango months mark the flower-induction period (harvest usually Apr–Jun).</p>
+  <div class="legend">
+    <span><i class="lg-on"></i> Best planting month</span>
+    <span><i class="lg-now"></i> Current month</span>
+  </div>
+  <div class="table-scroll"><table class="cal-table">
+    <thead><tr><th>Crop</th><?php foreach ($MONTHS as $i => $m): ?><th<?= ($i + 1) === $nowMonth ? ' class="now"' : '' ?>><?= h($m) ?></th><?php endforeach; ?><th>Harvest</th></tr></thead>
+    <tbody>
+    <?php foreach ($PLANTING as $code => $months): $c = crop_catalog()[$code]; ?>
+      <tr>
+        <td><strong><?= h($c['name']) ?></strong></td>
+        <?php for ($m = 1; $m <= 12; $m++): $on = in_array($m, $months, true); ?>
+          <td class="<?= $on ? 'on' : 'off' ?><?= $m === $nowMonth ? ' now' : '' ?>"><?php if ($on): ?><span aria-hidden="true">✓</span><span class="sr-only">best planting month</span><?php else: ?><span aria-hidden="true">·</span><span class="sr-only">not a main planting month</span><?php endif; ?></td>
         <?php endfor; ?>
-        <td><?= h($c['harvest_days']) ?></td></tr>
-      <?php endforeach; ?>
-      </tbody></table></div>
-    <p class="hint">Tip: log your actual planting in the <a href="tracker.php">Growth Tracker</a> to get a computed expected harvest date and reminders.</p>
-  </section>
+        <td class="harvest"><?= h($c['harvest_days']) ?></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table></div>
+  <p class="hint">Tip: log your actual planting in the <a href="tracker.php">Growth Tracker</a> to get a computed expected harvest date and reminders.</p>
+</section>
 </main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
-<script src="assets/vendor/lucide.min.js"></script><script src="app.js"></script>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

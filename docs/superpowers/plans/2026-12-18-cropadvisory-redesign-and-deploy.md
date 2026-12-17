@@ -22,6 +22,7 @@
 | 4. `app.php` controller (PRG) | DONE | 4f33340 | `python tests/http_check.py` 14/14 PASS |
 | 5. `app.php` view + JS renderer | DONE | 6f5bc14 | Edge screenshots 1440/1024/768/390, empty/error/result |
 | 6. Motion + CSS cleanup | DONE | 05be169 | reveal + page-exit removed; tokens in place |
+| UI rebuild (ad-hoc, user request) | DONE | cb5bbc2 | Rebuilt UI from scratch as "field companion": new `app.css`, self-hosted Zilla Slab + IBM Plex Sans/Mono, sidebar app shell, rewritten markup for landing/auth/app/records/detail/tracker/consult/diagnose/calendar/library/prices/farms/settings/notifications/admin; fixed `sw.js` (no HTML caching, v2 cache, `?v=4` assets) after stale-CSS bug; enum labels + fixed unstyled bar charts, nested cards, inline styles. Verified 1440/390 screenshots of all pages; smoke 24/24, http_check 14/14, page smoke 13/13. |
 | 7. `prepare_data.py` PHP output | TODO | | |
 | 8. Notices, enum labels, crop code | TODO | | |
 | 9. Diagnose/consult/tracker | TODO | | |
@@ -45,7 +46,7 @@
 
 - No new runtime dependencies; Python stays stdlib-only; no build step; no CSS framework.
 - Keep existing routes, form field names (`farmer_name, crop, stage, soil, season, water, problem, area_ha, farm_id, province, city, barangay, Nitrogen, phosphorus, potassium, temperature, humidity, ph, rainfall`), table/column names, and scoring weights (soil 0.35 / season 0.35 / water 0.30; stage NPK factors).
-- Visual identity: calmed green/harvest-gold — paper `#F6F8F3`, green primary `#14532D` / `#15803D`, gold `#A16207` only for top-pick/emphasis, flat white surfaces, 1px `#DCE8DA` borders, radius scale 14 (cards) / 10 (inputs) / pill (buttons, badges), self-hosted Inter + Poppins (no new fonts).
+- Visual identity: "field companion" — canvas `#F2F6F1`, white surfaces, ink `#17251D`, deep green `#0F5A38`, sunflower accent `#FFC93C`, 1px `#DCE5DA` borders, radii 14/10/18–20, soft shadows, self-hosted Zilla Slab + IBM Plex Sans + IBM Plex Mono, sidebar app shell (see `AGENTS.md` for full tokens; supersedes earlier palettes).
 - Every output escaped via `h()`; every POST verifies CSRF; all queries prepared. No `innerHTML` with unescaped server text in JS.
 - All pages work at 390/768/1024/1440, keyboard-operable, visible focus, `prefers-reduced-motion` respected.
 - `includes/config.php` is git-ignored and never committed. No secrets in any markdown or code.

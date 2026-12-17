@@ -60,10 +60,14 @@ if ($pdo !== null) {
 ?>
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Expert Consultation — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expert Consultation — CropAdvisory</title>
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css"></head>
+<link rel="stylesheet" href="app.css?v=4">
+</head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
@@ -71,54 +75,62 @@ if ($pdo !== null) {
   <h1>Consultation</h1>
   <p class="hint">Message an agriculturist or specialist and follow replies here.</p>
 </div>
-  <?php foreach ($errors as $e): ?><div class="error"><?= h($e) ?></div><?php endforeach; ?>
-  <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
+<?php foreach ($errors as $e): ?><div class="error" role="alert"><?= h($e) ?></div><?php endforeach; ?>
+<?php if ($notice !== ''): ?><div class="ok" role="status"><?= h($notice) ?></div><?php endif; ?>
 
-  <form method="post" action="consult.php">
-    <?= csrf_field() ?>
-    <h2><i data-lucide="calendar-days"></i> Book / message an agricultural technician</h2>
-    <div class="grid">
-      <div><label for="service">Who do you need?</label><select id="service" name="service">
-        <?php foreach ($SERVICES as $s): ?><option><?= h($s) ?></option><?php endforeach; ?></select></div>
-      <div><label for="preferred_date">Preferred date (optional)</label><input id="preferred_date" name="preferred_date" type="date"></div>
-      <div><label for="crop_code">Crop (optional)</label><select id="crop_code" name="crop_code">
-        <option value="">— Not crop-specific —</option>
-        <?php foreach (crop_catalog() as $code => $c): ?><option value="<?= h($code) ?>"><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
-      <div><label for="topic">Topic</label><input id="topic" name="topic" required maxlength="150" placeholder="e.g. Yellowing rice leaves"></div>
-      <div><label for="message">Message / details</label><input id="message" name="message" maxlength="2000" placeholder="Describe your farm concern..."></div>
-    </div>
-    <p><button type="submit"><i data-lucide="send"></i> Send request</button></p>
-  </form>
+<form method="post" action="consult.php" class="card">
+  <?= csrf_field() ?>
+  <h2>Book or message a technician</h2>
+  <div class="grid grid-2">
+    <div><label for="service">Who do you need?</label><select id="service" name="service">
+      <?php foreach ($SERVICES as $s): ?><option><?= h($s) ?></option><?php endforeach; ?></select></div>
+    <div><label for="preferred_date">Preferred date (optional)</label><input id="preferred_date" name="preferred_date" type="date"></div>
+    <div><label for="crop_code">Crop (optional)</label><select id="crop_code" name="crop_code">
+      <option value="">— Not crop-specific —</option>
+      <?php foreach (crop_catalog() as $code => $c): ?><option value="<?= h($code) ?>"><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
+    <div><label for="topic">Topic</label><input id="topic" name="topic" required maxlength="150" placeholder="e.g. Yellowing rice leaves"></div>
+    <div class="field-block span-all"><label for="message">Message / details</label><textarea id="message" name="message" maxlength="2000" placeholder="Describe your farm concern..."></textarea></div>
+  </div>
+  <div class="form-actions"><button type="submit"><i data-lucide="send" aria-hidden="true"></i> Send request</button></div>
+</form>
 
-  <section class="card">
-    <h2><?= $isStaff ? 'All consultation requests' : 'Your consultations' ?></h2>
-    <?php if ($rows === []): ?><p class="hint">No requests yet. Send your first consultation above.</p><?php endif; ?>
-    <?php foreach ($rows as $r): ?>
-      <details>
-        <summary><?= h($r['topic']) ?> — <span class="badge"><?= h($r['status']) ?></span> <small>(<?= h($r['service']) ?> · <?= h($r['created_at']) ?>)</small></summary>
-        <p><strong>From:</strong> <?= h($r['username']) ?><br>
-        <strong>Crop:</strong> <?= h($r['crop_code'] !== '' ? (crop_catalog()[$r['crop_code']]['name'] ?? $r['crop_code']) : '—') ?><br>
-        <strong>Preferred date:</strong> <?= h($r['preferred_date'] ?? '—') ?><br>
-        <strong>Message:</strong> <?= h($r['message'] ?: '—') ?><br>
-        <strong>Technician reply:</strong> <?= h($r['tech_reply'] ?: 'Waiting for technician...') ?></p>
+<section class="card">
+  <h2><?= $isStaff ? 'All consultation requests' : 'Your consultations' ?></h2>
+  <?php if ($rows === []): ?><p class="hint">No requests yet. Send your first consultation above.</p><?php endif; ?>
+  <?php foreach ($rows as $r): ?>
+    <details class="simple-details">
+      <summary>
+        <?= h($r['topic']) ?>
+        <span class="badge<?= $r['status'] === 'Pending' ? ' badge-yellow' : '' ?>"><?= h($r['status']) ?></span>
+        <small><?= h($r['service']) ?> · <?= h($r['created_at']) ?></small>
+      </summary>
+      <div class="simple-details-body">
+        <div class="kv mb-10">
+          <div><b>From</b><?= h($r['username']) ?></div>
+          <div><b>Crop</b><?= h($r['crop_code'] !== '' ? (crop_catalog()[$r['crop_code']]['name'] ?? $r['crop_code']) : '—') ?></div>
+          <div><b>Preferred date</b><?= h($r['preferred_date'] ?? '—') ?></div>
+        </div>
+        <p><b>Message:</b> <?= h($r['message'] ?: '—') ?></p>
+        <p><b>Technician reply:</b> <?= h($r['tech_reply'] ?: 'Waiting for technician...') ?></p>
         <?php if ($isStaff): ?>
-          <form method="post" action="consult.php" style="padding:0 1rem 1rem">
+          <form method="post" action="consult.php" class="mt-12">
             <?= csrf_field() ?><input type="hidden" name="reply_id" value="<?= h($r['id']) ?>">
             <div class="grid">
-              <div><label>Reply</label><input name="tech_reply" required maxlength="2000" value="<?= h($r['tech_reply'] ?? '') ?>"></div>
-              <div><label>Status</label><select name="status">
+              <div><label for="tech_reply_<?= h($r['id']) ?>">Reply</label><input id="tech_reply_<?= h($r['id']) ?>" name="tech_reply" required maxlength="2000" value="<?= h($r['tech_reply'] ?? '') ?>"></div>
+              <div><label for="status_<?= h($r['id']) ?>">Status</label><select id="status_<?= h($r['id']) ?>" name="status">
                 <option <?= $r['status'] === 'Confirmed' ? 'selected' : '' ?>>Confirmed</option>
                 <option <?= $r['status'] === 'Replied' ? 'selected' : '' ?>>Replied</option>
                 <option <?= $r['status'] === 'Done' ? 'selected' : '' ?>>Done</option></select></div>
             </div>
-            <p><button type="submit"><i data-lucide="reply"></i> Save reply</button></p>
+            <div class="form-actions"><button type="submit" class="btn-sm"><i data-lucide="reply" aria-hidden="true"></i> Save reply</button></div>
           </form>
         <?php endif; ?>
-      </details>
-    <?php endforeach; ?>
-  </section>
+      </div>
+    </details>
+  <?php endforeach; ?>
+</section>
 </main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
-<script src="assets/vendor/lucide.min.js"></script><script src="app.js"></script>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

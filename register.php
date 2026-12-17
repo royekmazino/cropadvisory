@@ -57,37 +57,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create Account — CropAdvisory</title>
-<meta name="theme-color" content="#0e4a2f">
+<title>Create account — CropAdvisory</title>
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body class="auth-page">
-<header class="masthead"><div class="landing-wrap masthead-inner"><a class="brand" href="index.php">CropAdvisory</a><div class="masthead-right"><a class="btn btn-sm btn-secondary" href="index.php">Home</a><a class="btn btn-sm" href="login.php">Login</a></div></div></header>
-<main id="main" class="wrap"><div class="auth-wrap">
-  <?php foreach ($errors as $err): ?><div class="error"><?= h($err) ?></div><?php endforeach; ?>
-  <form id="register-form" method="post" action="register.php">
-    <?= csrf_field() ?>
-    <h2>Create account</h2>
-    <div class="grid" style="grid-template-columns:1fr">
-      <div><label for="name"><?= h(t('full_name')) ?></label>
-        <input id="name" name="name" type="text" maxlength="100" required value="<?= h($values['name']) ?>" placeholder="e.g. Maria Dela Cruz"></div>
-      <div><label for="username"><?= h(t('username')) ?></label>
-        <input id="username" name="username" type="text" required value="<?= h($values['username']) ?>" placeholder="3-30 letters, numbers, or _"></div>
-      <div><label for="email"><?= h(t('email')) ?></label>
-        <input id="email" name="email" type="email" required value="<?= h($values['email']) ?>" placeholder="you@example.com"></div>
-      <div><label for="password">Password (min. 8 characters)</label>
-        <input id="password" name="password" type="password" required autocomplete="new-password"></div>
-      <div><label for="confirm_password"><?= h(t('confirm_password')) ?></label>
-        <input id="confirm_password" name="confirm_password" type="password" required autocomplete="new-password"></div>
+<div class="auth-shell">
+  <div class="auth-head">
+    <a class="brand" href="index.php"><span class="brand-mark" aria-hidden="true"><i data-lucide="sprout"></i></span> CropAdvisory</a>
+    <div class="auth-links">
+      <a href="index.php">Home</a>
+      <a class="btn btn-sm btn-secondary" href="login.php">Log in</a>
     </div>
-    <p><button type="submit" style="width:100%"><?= h(t('register_button')) ?> <i data-lucide="arrow-right"></i></button></p>
-    <p class="hint">Your password is stored only as a secure hash in the database — never in plain text.
-    Already have an account? <a href="login.php">Login here</a>.</p>
+  </div>
+  <form id="register-form" method="post" action="register.php" class="auth-card">
+    <?= csrf_field() ?>
+    <h1>Create your account</h1>
+    <p class="auth-sub">Save advisories, farms and reminders under one login.</p>
+    <?php foreach ($errors as $err): ?><div class="error" role="alert"><?= h($err) ?></div><?php endforeach; ?>
+    <div class="field">
+      <label for="name"><?= h(t('full_name')) ?></label>
+      <input id="name" name="name" type="text" maxlength="100" required value="<?= h($values['name']) ?>" placeholder="e.g. Maria Dela Cruz" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="username"><?= h(t('username')) ?></label>
+      <input id="username" name="username" type="text" required value="<?= h($values['username']) ?>" placeholder="3–30 letters, numbers, or _" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="email"><?= h(t('email')) ?></label>
+      <input id="email" name="email" type="email" required value="<?= h($values['email']) ?>" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="password">Password (min. 8 characters)</label>
+      <input id="password" name="password" type="password" required autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label for="confirm_password"><?= h(t('confirm_password')) ?></label>
+      <input id="confirm_password" name="confirm_password" type="password" required autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn-block btn-lg"><?= h(t('register_button')) ?> <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+    <p class="auth-foot">Your password is stored only as a secure hash. Already have an account? <a href="login.php">Log in</a>.</p>
   </form>
-</div></main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
+</div>
+<footer>CropAdvisory · ICS106 Web Systems and Technologies project</footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

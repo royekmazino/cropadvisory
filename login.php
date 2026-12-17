@@ -42,30 +42,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login — CropAdvisory</title>
-<meta name="theme-color" content="#0e4a2f">
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body class="auth-page">
-<header class="masthead"><div class="landing-wrap masthead-inner"><a class="brand" href="index.php">CropAdvisory</a><div class="masthead-right"><a class="btn btn-sm btn-secondary" href="index.php">Home</a><a class="btn btn-sm" href="register.php">Create Account</a></div></div></header>
-<main id="main" class="wrap"><div class="auth-wrap">
-  <?php if ($error !== ''): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
-  <form method="post" action="login.php">
+<div class="auth-shell">
+  <div class="auth-head">
+    <a class="brand" href="index.php"><span class="brand-mark" aria-hidden="true"><i data-lucide="sprout"></i></span> CropAdvisory</a>
+    <div class="auth-links">
+      <a href="index.php">Home</a>
+      <a class="btn btn-sm" href="register.php">Create account</a>
+    </div>
+  </div>
+  <form method="post" action="login.php" class="auth-card">
     <?= csrf_field() ?>
     <input type="hidden" name="next" value="<?= h($next) ?>">
-    <h2><?= h(t('welcome_back')) ?> <i data-lucide="hand"></i></h2>
-    <div class="grid" style="grid-template-columns:1fr">
-      <div><label for="identifier"><?= h(t('username')) ?> / <?= h(t('email')) ?></label>
-        <input id="identifier" name="identifier" type="text" required value="<?= h($identifier) ?>" autocomplete="username"></div>
-      <div><label for="password"><?= h(t('password')) ?></label>
-        <input id="password" name="password" type="password" required autocomplete="current-password"></div>
+    <h1><?= h(t('welcome_back')) ?></h1>
+    <p class="auth-sub">Log in to see your saved advisories, farms and reminders.</p>
+    <?php if ($error !== ''): ?><div class="error" role="alert"><?= h($error) ?></div><?php endif; ?>
+    <div class="field">
+      <label for="identifier"><?= h(t('username')) ?> or <?= h(t('email')) ?></label>
+      <input id="identifier" name="identifier" type="text" required value="<?= h($identifier) ?>" autocomplete="username" autofocus>
     </div>
-    <p><button type="submit" style="width:100%"><?= h(t('login_button')) ?> <i data-lucide="arrow-right"></i></button></p>
-    <p class="hint">New to CropAdvisory? <a href="register.php">Create an account</a> — it is saved permanently in the database, so your advisories stay yours.</p>
+    <div class="field">
+      <label for="password"><?= h(t('password')) ?></label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn-block btn-lg"><?= h(t('login_button')) ?> <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+    <p class="auth-foot">New to CropAdvisory? <a href="register.php">Create an account</a> — your advisories stay tied to your login.</p>
   </form>
-</div></main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
+</div>
+<footer>CropAdvisory · ICS106 Web Systems and Technologies project</footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

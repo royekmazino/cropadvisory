@@ -3,28 +3,34 @@
   "use strict";
   if (window.lucide) window.lucide.createIcons();
 
-  // ---- Responsive nav + More menu ----
+  // ---- Off-canvas sidebar (mobile) ----
   var navToggle = document.getElementById("nav-toggle");
   var navMenu = document.getElementById("nav-menu");
+  var navBackdrop = document.getElementById("nav-backdrop");
+  var navClose = document.getElementById("nav-close");
+  function setNav(open) {
+    if (!navToggle || !navMenu) return;
+    navMenu.classList.toggle("open", open);
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (navBackdrop) navBackdrop.hidden = !open;
+    document.body.style.overflow = open ? "hidden" : "";
+  }
   if (navToggle && navMenu) {
     navToggle.addEventListener("click", function () {
-      var open = navMenu.classList.toggle("open");
-      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      setNav(!navMenu.classList.contains("open"));
+    });
+    if (navClose) navClose.addEventListener("click", function () { setNav(false); navToggle.focus(); });
+    if (navBackdrop) navBackdrop.addEventListener("click", function () { setNav(false); });
+    navMenu.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { setNav(false); });
     });
   }
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    document.querySelectorAll("details.nav-more[open]").forEach(function (d) { d.open = false; });
     if (navToggle && navMenu && navMenu.classList.contains("open")) {
-      navMenu.classList.remove("open");
-      navToggle.setAttribute("aria-expanded", "false");
+      setNav(false);
       navToggle.focus();
     }
-  });
-  document.addEventListener("click", function (e) {
-    document.querySelectorAll("details.nav-more[open]").forEach(function (d) {
-      if (!d.contains(e.target)) d.open = false;
-    });
   });
 
   var soilHints = {
@@ -185,8 +191,9 @@
     out.innerHTML =
       '<section class="card result-card" id="results" tabindex="-1" aria-labelledby="results-title">' +
       '<div class="result-head"><div><h2 id="results-title">Advisory for ' + esc(c.name) + '</h2>' +
-      '<p class="muted">' + esc(d.stage_label) + ' · ' + d.area_ha + ' ha</p></div>' +
+      '<p class="meta">' + esc(d.stage_label) + ' · ' + d.area_ha + ' ha</p></div>' +
       '<div class="score-badge"><strong>' + d.chosen_score + '</strong><span>' + esc(d.chosen_rating) + '</span></div></div>' +
+      '<div class="result-body">' +
       '<div class="kpi-row"><div class="kpi"><span>Nitrogen (N)</span><strong>' + d.fertilizer_kg_this_stage.N + ' kg</strong></div>' +
       '<div class="kpi"><span>Phosphorus (P₂O₅)</span><strong>' + d.fertilizer_kg_this_stage.P + ' kg</strong></div>' +
       '<div class="kpi"><span>Potassium (K₂O)</span><strong>' + d.fertilizer_kg_this_stage.K + ' kg</strong></div></div>' +
@@ -203,7 +210,7 @@
       '<p><b>Pests:</b> ' + esc(c.pests.join(", ")) + '</p>' +
       '<p><b>Diseases:</b> ' + esc(c.diseases.join(", ")) + '</p>' +
       '<p><b>Tips:</b> ' + esc(c.tips.join(" · ")) + '</p></details>' +
-      '<div class="result-actions no-print"><button type="button" class="btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Print / save this advisory</button></div></section>';
+      '<div class="result-actions no-print"><button type="button" class="btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Print / save this advisory</button></div></div></section>';
     if (window.lucide) window.lucide.createIcons();
     out.scrollIntoView({ behavior: "smooth" });
   }
@@ -310,14 +317,14 @@
     });
   }
 
-  // Low-data mode toggle (persisted): hides photos/hero image, calmer motion.
+  // Low-data mode toggle (persisted): hides photos, calmer motion.
   var lowBtn = document.createElement("button");
   lowBtn.type = "button";
-  lowBtn.className = "btn lowdata-toggle";
+  lowBtn.className = "lowdata-toggle";
   function paintLowBtn() {
     var on = localStorage.getItem("lowData") === "1";
     document.documentElement.classList.toggle("low-data", on);
-    lowBtn.innerHTML = '<i data-lucide="wifi-off"></i> Low-data: ' + (on ? "ON" : "OFF");
+    lowBtn.innerHTML = '<i data-lucide="wifi-off" aria-hidden="true"></i> Low-data: ' + (on ? "ON" : "OFF");
     if (window.lucide) window.lucide.createIcons();
   }
   lowBtn.addEventListener("click", function () {
@@ -325,7 +332,13 @@
     localStorage.setItem("lowData", on ? "0" : "1");
     paintLowBtn();
   });
-  document.body.appendChild(lowBtn);
+  var lowSlot = document.getElementById("lowdata-slot");
+  if (lowSlot) {
+    lowSlot.appendChild(lowBtn);
+  } else {
+    lowBtn.classList.add("lowdata-float");
+    document.body.appendChild(lowBtn);
+  }
   paintLowBtn();
 
   // Offline support: cache the app shell/assets with a service worker.

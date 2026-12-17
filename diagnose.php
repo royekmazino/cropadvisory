@@ -124,10 +124,14 @@ if ($pdo !== null && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
 ?>
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diagnose Crop — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnose Crop — CropAdvisory</title>
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css"></head>
+<link rel="stylesheet" href="app.css?v=4">
+</head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
@@ -135,51 +139,56 @@ if ($pdo !== null && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
   <h1>Diagnose a crop</h1>
   <p class="hint">Upload a leaf photo and tick visible symptoms for a likely cause.</p>
 </div>
-  <?php foreach ($errors as $e): ?><div class="error"><?= h($e) ?></div><?php endforeach; ?>
-  <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
+<?php foreach ($errors as $e): ?><div class="error" role="alert"><?= h($e) ?></div><?php endforeach; ?>
+<?php if ($notice !== ''): ?><div class="ok" role="status"><?= h($notice) ?></div><?php endif; ?>
 
-  <form method="post" action="diagnose.php" enctype="multipart/form-data">
-    <?= csrf_field() ?>
-    <h2><i data-lucide="leaf"></i> Photo-based crop check</h2>
-    <p class="hint">Upload a clear photo of the sick leaf (JPG/PNG/WEBP, max 5 MB) and tick what you see.
-    The system analyzes the photo's colors and matches your symptoms to likely diseases for your crop.
-    This is a guide, not a lab diagnosis — a technician can confirm via <a href="consult.php">Consultation</a>.</p>
-    <div class="grid">
-      <div><label for="crop_code"><?= h(t('crop_plan')) ?></label><select id="crop_code" name="crop_code">
-        <?php foreach (crop_catalog() as $code => $c): ?><option value="<?= h($code) ?>"><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
-      <div><label for="photo">Photo of sick leaf</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
-      <div><label for="description">Describe what you see</label><input id="description" name="description" maxlength="500" placeholder="e.g. yellow spots spreading from lower leaves"></div>
-    </div>
-    <p><label>Symptoms you can see (select all that apply)</label></p>
-    <div class="grid">
+<form method="post" action="diagnose.php" enctype="multipart/form-data" class="card">
+  <?= csrf_field() ?>
+  <h2>Photo-based crop check</h2>
+  <p class="hint mb-14">Upload a clear photo of the sick leaf (JPG/PNG/WEBP, max 5 MB) and tick what you see. The system analyzes the photo's colors and matches your symptoms to likely diseases for your crop. This is a guide, not a lab diagnosis — a technician can confirm via <a href="consult.php">Consultation</a>.</p>
+  <div class="grid">
+    <div><label for="crop_code"><?= h(t('crop_plan')) ?></label><select id="crop_code" name="crop_code">
+      <?php foreach (crop_catalog() as $code => $c): ?><option value="<?= h($code) ?>"><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
+    <div><label for="photo">Photo of sick leaf</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div><label for="description">Describe what you see</label><input id="description" name="description" maxlength="500" placeholder="e.g. yellow spots spreading from lower leaves"></div>
+  </div>
+  <fieldset>
+    <legend>Symptoms you can see (select all that apply)</legend>
+    <div class="check-grid">
       <?php foreach ($SYMPTOMS as $key => $label): ?>
-        <label style="text-transform:none;font-size:.95rem;color:var(--ink)"><input type="checkbox" name="symptoms[]" value="<?= h($key) ?>" style="width:auto"> <?= h($label) ?></label>
+        <label><input type="checkbox" name="symptoms[]" value="<?= h($key) ?>"><span><?= h($label) ?></span></label>
       <?php endforeach; ?>
     </div>
-    <p><button type="submit"><i data-lucide="search-check"></i> Analyze &amp; suggest</button></p>
-  </form>
+  </fieldset>
+  <div class="form-actions"><button type="submit"><i data-lucide="search-check" aria-hidden="true"></i> Analyze &amp; suggest</button></div>
+</form>
 
-  <?php if ($result !== null): ?>
-    <section class="card"><h2><i data-lucide="stethoscope"></i> Suggested diagnosis</h2><p><?= h($result) ?></p></section>
-  <?php endif; ?>
-
+<?php if ($result !== null): ?>
   <section class="card">
-    <h2>Your past diagnoses</h2>
-    <?php if ($rows === []): ?><p class="hint">No diagnoses yet — submit your first leaf photo above.</p><?php endif; ?>
-    <?php foreach ($rows as $d): ?>
-      <details>
-        <summary><?= h(crop_catalog()[$d['crop_code']]['name'] ?? $d['crop_code']) ?> — <?= h($d['created_at']) ?></summary>
-        <p><strong>Symptoms:</strong> <?= h(str_replace(',', ', ', $d['symptoms'])) ?><br>
-        <strong>Description:</strong> <?= h($d['description'] ?: '—') ?><br>
-        <strong>Suggestion:</strong> <?= h($d['suggestion']) ?></p>
-        <?php if ($d['photo_path'] && is_file(__DIR__ . '/' . $d['photo_path'])): ?>
-          <p><img src="<?= h($d['photo_path']) ?>" alt="Uploaded leaf photo" style="max-width:320px;border-radius:12px;border:1px solid var(--line)"></p>
-        <?php endif; ?>
-      </details>
-    <?php endforeach; ?>
+    <h2><i data-lucide="stethoscope" aria-hidden="true"></i> Suggested diagnosis</h2>
+    <p class="mb-0"><?= h($result) ?></p>
   </section>
+<?php endif; ?>
+
+<section class="card">
+  <h2>Your past diagnoses</h2>
+  <?php if ($rows === []): ?><p class="hint">No diagnoses yet — submit your first leaf photo above.</p><?php endif; ?>
+  <?php foreach ($rows as $d): ?>
+    <details class="simple-details">
+      <summary><?= h(crop_catalog()[$d['crop_code']]['name'] ?? $d['crop_code']) ?> <small><?= h($d['created_at']) ?></small></summary>
+      <div class="simple-details-body">
+        <p><b>Symptoms:</b> <?= h(str_replace(',', ', ', $d['symptoms'])) ?></p>
+        <p><b>Description:</b> <?= h($d['description'] ?: '—') ?></p>
+        <p><b>Suggestion:</b> <?= h($d['suggestion']) ?></p>
+        <?php if ($d['photo_path'] && is_file(__DIR__ . '/' . $d['photo_path'])): ?>
+          <img class="photo" src="<?= h($d['photo_path']) ?>" alt="Uploaded leaf photo" loading="lazy">
+        <?php endif; ?>
+      </div>
+    </details>
+  <?php endforeach; ?>
+</section>
 </main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
-<script src="assets/vendor/lucide.min.js"></script><script src="app.js"></script>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

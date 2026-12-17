@@ -8,8 +8,8 @@ Read this first. It lets any new session pick up the work without re-reading the
 - **Active plan:** [`docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md`](docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md) — tick its checkboxes and update its Progress Log as you finish tasks.
 - **Deployment runbook:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (Vercel via GitHub + **Supabase PostgreSQL** — Phases 5 & 6).
 - **Database:** Production = **Supabase PostgreSQL** (the Supabase project is already connected to the `cropadvisory` repo). Current local MySQL (`cropadvisory_db`) is the one-time migration source and local dev fallback. PostgreSQL schema lives in `supabase/migrations/` (Task 21); data copy script `scripts/migrate_mysql_to_supabase.php` (Task 23).
-- **Current phase:** Phase 0 + Phase 1 complete (Tasks 1–6) plus a full-site UI rebrand ("field bulletin" design system across landing, auth, nav, app.php, and shared CSS/components) on branch `feat/app-redesign`. Next task: **Task 7** (`prepare_data.py` PHP output). Tests: `php tests/php_smoke.php`, `python tests/http_check.py`. Screenshot note: headless Edge clamps CSS width to 492px; for a true 390px capture render the page inside a 390px-wide iframe wrapper and screenshot that.
-- **Remaining UI debt from rebrand:** calendar/library/prices content fixes (Task 13), compress hero images + replace CSS `@import` with `<link>` (Task 14), aria-labels on icon-only buttons + semantic status badge classes + enum labels on detail/records (Tasks 8, 12).
+- **Current phase:** Phase 0 + Phase 1 complete (Tasks 1–6). Ad-hoc full UI rebuild on branch `feat/app-redesign` (user rejected "field bulletin"; rebuilt from scratch as "field companion": sidebar app shell, new markup for every page, new tokens/fonts, `sw.js` fixed so stale CSS is no longer cached). Next task: **Task 7** (`prepare_data.py` PHP output). Tests: `php tests/php_smoke.php`, `python tests/http_check.py`. Screenshot note: headless Edge clamps CSS width to 492px; for a true 390px capture render the page inside a 390px-wide iframe wrapper and screenshot that.
+- **Remaining UI debt:** compress hero images (Task 14), CSS `@import` for fonts still at top of `app.css` (Task 14), consult/tracker/diagnose POST flows still show some notices as green (Task 8), `app.py`/`demo.html` preview not updated to the new CSS, pagination on records (optional).
 
 ## What this project is
 
@@ -22,8 +22,8 @@ A PHP 8 + MySQL web app helping Filipino small-scale farmers pick a crop and get
 ## File map
 
 ```
-index.php               Public landing (hero only today)
-app.php                 Main advisory form + results (login required) — redesign target
+index.php               Public landing (hero + product preview, steps, tools, crops)
+app.php                 Main advisory form + results (login required), two-pane workspace
 login.php/register.php/logout.php   Auth (password_hash, sessions)
 records.php/detail.php  Saved advisory CRUD (owner-scoped)
 farms.php/tracker.php/notifications.php/consult.php/diagnose.php
@@ -68,7 +68,7 @@ docs/superpowers/plans/    Implementation plans (progress tracking)
 
 - No new runtime dependencies; no build step; keep vanilla CSS/JS and Python stdlib.
 - Keep routes, form field names, DB tables/columns, scoring weights.
-- Design system (approved direction, "field bulletin"): paper `#F2F4EC`, surface `#FFFFFF`, ink `#0F241A`, green `#0E4A2F` / `#17663F`, gold `#F3B61F` (primary CTA, active underline, top rank, score badge), hard 1.5–2px ink borders, radii 6px (panels) / 4px (controls/badges), no gradients or soft shadows. Fonts (self-hosted in `assets/fonts/`): **Bricolage Grotesque** (display/brand/numbers), **Figtree** (body/UI), **DM Mono** (labels/data). Landing/auth use masthead + paper layout; logged-in pages use `.page-head` inside `<main>` (no dark `<header>` band).
+- Design system ("field companion", rebuilt from scratch after user rejected "field bulletin"): canvas `#F2F6F1`, surface `#FFFFFF`, ink `#17251D`, deep green `#0F5A38` / hover `#0B472C`, green tints `#E4EFE7` / `#F1F7F2`, sunflower accent `#FFC93C` (score seal, top bars, step badges) with `#E0A800` deep / `#FFF5D6` soft, line `#DCE5DA`, radii 14px cards / 10px inputs & buttons / 18–20px hero cards, soft 1px borders + low shadows. Fonts (self-hosted `assets/fonts/`): **Zilla Slab** (display/headings), **IBM Plex Sans** variable (body/UI), **IBM Plex Mono** (inline code only). Logged-in pages use a white left sidebar shell (`includes/nav.php`, off-canvas drawer + top bar under 1020px) with group labels Advisory / Field tools / Account / Office; landing and auth are full-width pages with `.brand` (green rounded square + yellow sprout). CSS/JS cache-busted with `?v=4`; bump the version in all pages and `sw.js` on any CSS/JS change.
 - `app.php` is being replaced wholesale: task-first two-pane workspace, 8-crop ranking shown, PRG (`app.php?record=ID`), error summary + inline errors, no vanity stats/marketing sections on the working page.
 - Security invariants: `h()` all output, CSRF on all POSTs, prepared statements, owner-scoped queries (`user_id`), never commit `includes/config.php`, never commit Supabase/DB credentials or keys.
 - Deployment target: **Vercel via GitHub integration** + **Supabase PostgreSQL** (see plan Phases 5 & 6 and `docs/DEPLOYMENT.md`). Serverless constraints: read-only FS (photos → DB + `photo.php`), sessions → DB (`php_sessions`, `DB_SESSIONS=1`), DB config via env vars (`DB_DRIVER=pgsql`, `DB_HOST`, `DB_PORT`, `DB_NAME=postgres`, `DB_USER`, `DB_PASS`, `DB_SSLMODE=require`). Queries must stay portable between local MySQL and Supabase PostgreSQL (`LOWER(...) LIKE LOWER(?)`, no MySQL-only syntax).

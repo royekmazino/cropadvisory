@@ -1,12 +1,12 @@
-/* CropAdvisory service worker: offline/low-data support.
-   Static assets are cache-first; page navigations are network-first
-   with cache fallback so the app still opens without internet. */
-var CACHE = 'cropadvisory-v1';
+/* CropAdvisory service worker.
+   Static assets only: cache-first with a versioned cache.
+   Page navigations (private HTML) are never cached — always network. */
+var CACHE = 'cropadvisory-v2';
 var ASSETS = [
-  'app.css', 'app.js', 'sw.js',
-  'assets/vendor/lucide.min.js', 'assets/fonts/fonts.css',
-  'assets/hero-farmers.jpg', 'assets/farmer-field.jpg', 'assets/farmer-harvest.jpg',
-  'assets/header-farmers.jpg'
+  'app.css?v=4', 'app.js?v=4', 'assets/vendor/lucide.min.js', 'assets/fonts/fonts.css',
+  'assets/fonts/plexsans.woff2', 'assets/fonts/plexmono-400.woff2', 'assets/fonts/plexmono-500.woff2',
+  'assets/fonts/zillaslab-500.woff2', 'assets/fonts/zillaslab-600.woff2', 'assets/fonts/zillaslab-700.woff2',
+  'assets/favicon.svg', 'assets/farmer-field.jpg', 'assets/farmer-harvest.jpg', 'assets/hero-farmers.jpg'
 ];
 
 self.addEventListener('install', function (e) {
@@ -29,25 +29,17 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // let external APIs pass through
-
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        return res;
-      }).catch(function () { return caches.match(req); })
-    );
-    return;
-  }
-
+  if (url.origin !== self.location.origin) return;
+  // Private pages: network only, never stored.
+  if (req.mode === 'navigate') return;
   e.respondWith(
     caches.match(req).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        if (res.ok && ASSETS.indexOf(url.pathname.replace(/^\//, '') + url.search) !== -1) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
         return res;
       });
     })

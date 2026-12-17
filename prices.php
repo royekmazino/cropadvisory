@@ -15,10 +15,14 @@ if ($pdo !== null) {
 ?>
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Market Prices — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Prices — CropAdvisory</title>
+<meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css"></head>
+<link rel="stylesheet" href="app.css?v=4">
+</head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
@@ -26,24 +30,29 @@ if ($pdo !== null) {
   <h1>Market prices</h1>
   <p class="hint">Sample weekly prices — confirm today's price at your local market.</p>
 </div>
-  <div class="notice"><i data-lucide="info"></i> Prices shown are <strong>sample/reference values</strong> seeded for this student prototype (weekly trend illustration). Before selling, confirm today's actual price at your local public market / DA price monitoring.</div>
-  <?php if ($byCrop === []): ?>
-    <section class="card"><p class="hint">No price data yet. Import <code>database.sql</code> / <code>database_features.sql</code> to seed market prices.</p></section>
-  <?php endif; ?>
-  <?php foreach ($byCrop as $crop => $series): ?>
-    <?php $latest = end($series); $max = max(array_column($series, 'price')); ?>
-    <section class="card">
-      <h2><?= h($crop) ?> — ₱<?= h($latest['price']) ?>/<?= h($latest['unit']) ?>
-        <small class="hint">(<?= h($latest['market']) ?> · <?= h($latest['price_date']) ?>)</small></h2>
-      <?php foreach ($series as $p): ?>
-        <div class="bar-row"><span><?= h($p['price_date']) ?></span>
-          <span class="bar-track" style="height:20px"><span class="bar-fill" style="display:block;width:<?= h((string)(int)round($p['price'] / $max * 100)) ?>%"></span></span>
-          <span>₱<?= h($p['price']) ?></span></div>
-      <?php endforeach; ?>
-    </section>
-  <?php endforeach; ?>
+<div class="notice"><i data-lucide="info" aria-hidden="true"></i> <span>Prices shown are <strong>sample/reference values</strong> seeded for this student prototype (weekly trend illustration). Before selling, confirm today's actual price at your local public market or DA price monitoring.</span></div>
+<?php if ($byCrop === []): ?>
+  <section class="card"><p class="hint mb-0">No price data yet. Import <code>database.sql</code> / <code>database_features.sql</code> to seed market prices.</p></section>
+<?php endif; ?>
+<div class="price-grid">
+<?php foreach ($byCrop as $crop => $series): ?>
+  <?php $latest = end($series); $max = max(array_column($series, 'price')); $lastIdx = count($series) - 1; ?>
+  <section class="card">
+    <div class="card-head">
+      <h2><?= h($crop) ?></h2>
+      <span class="badge badge-yellow">₱<?= h($latest['price']) ?> / <?= h($latest['unit']) ?></span>
+    </div>
+    <p class="hint mb-8"><?= h($latest['market']) ?> · <?= h($latest['price_date']) ?></p>
+    <?php foreach ($series as $i => $p): ?>
+      <div class="bar-row"><span><?= h($p['price_date']) ?></span>
+        <span class="bar-track"><span class="bar-fill<?= $i === $lastIdx ? ' top' : '' ?>" style="display:block;width:<?= h((string)(int)round($p['price'] / $max * 100)) ?>%"></span></span>
+        <span>₱<?= h($p['price']) ?></span></div>
+    <?php endforeach; ?>
+  </section>
+<?php endforeach; ?>
+</div>
 </main>
-<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
-<script src="assets/vendor/lucide.min.js"></script><script src="app.js"></script>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
