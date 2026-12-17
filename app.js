@@ -333,24 +333,6 @@
     navigator.serviceWorker.register("sw.js").catch(function () { /* optional */ });
   }
 
-  // Scroll reveal: cards/sections fade-slide in as they enter the viewport.
-  // (JS adds the .reveal class itself, so content stays visible without JS.)
-  var revealEls = document.querySelectorAll(".card, .stat-card, .step-card, .photo-grid figure");
-  revealEls = Array.prototype.filter.call(revealEls, function (el) {
-    return !(el.closest && el.closest(".work-results")); // results use fade-only (no transform overlap)
-  });
-  revealEls.forEach(function (el) { el.classList.add("reveal"); });
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("revealed"); io.unobserve(en.target); }
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(function (el) { io.observe(el); });
-  } else {
-    revealEls.forEach(function (el) { el.classList.add("revealed"); });
-  }
-
   // Focus the result after PRG redirect, or the error summary after a failed submit.
   (function focusOnLoad() {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
