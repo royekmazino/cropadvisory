@@ -8,7 +8,7 @@ Read this first. It lets any new session pick up the work without re-reading the
 - **Active plan:** [`docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md`](docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md) — tick its checkboxes and update its Progress Log as you finish tasks.
 - **Deployment runbook:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (Vercel via GitHub + **Supabase PostgreSQL** — Phases 5 & 6).
 - **Database:** Production = **Supabase PostgreSQL** (the Supabase project is already connected to the `cropadvisory` repo). Current local MySQL (`cropadvisory_db`) is the one-time migration source and local dev fallback. PostgreSQL schema lives in `supabase/migrations/` (Task 21); data copy script `scripts/migrate_mysql_to_supabase.php` (Task 23).
-- **Current phase:** Plan created; no implementation task started yet. Next task: **Task 1** (test harness + repo hygiene).
+- **Current phase:** Phase 0 + Phase 1 complete (Tasks 1–6) on branch `feat/app-redesign`. Next task: **Task 7** (`prepare_data.py` PHP output). Tests: `php tests/php_smoke.php`, `python tests/http_check.py`. Screenshot note: headless Edge clamps CSS width to 492px; for a true 390px capture render the page inside a 390px-wide iframe wrapper and screenshot that.
 
 ## What this project is
 

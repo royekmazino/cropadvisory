@@ -1,6 +1,6 @@
 # CropAdvisory Redesign, Hardening & Vercel Deployment — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. After each task: tick its boxes here, update the Progress Log below, update `AGENTS.md` status, and commit.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking. After each task: tick its boxes here, update the Progress Log below, update `AGENTS.md` status, and commit.
 
 **Goal:** Rebuild `app.php` as a task-first advisory workspace, fix the project's UI/accessibility/data-correctness/security defects, migrate the data from the current local MySQL to Supabase (PostgreSQL), then deploy the PHP app publicly on Vercel via GitHub.
 
@@ -16,12 +16,12 @@
 
 | Task | Status | Commit | Notes |
 |---|---|---|---|
-| 1. Test harness + repo hygiene | TODO | | |
-| 2. Shared helpers | TODO | | |
-| 3. Nav shell + skip link + lang links | TODO | | |
-| 4. `app.php` controller (PRG) | TODO | | |
-| 5. `app.php` view + JS renderer | TODO | | |
-| 6. Motion + CSS cleanup | TODO | | |
+| 1. Test harness + repo hygiene | DONE | b7f1539 | `php tests/php_smoke.php` PASS 8/8 baseline |
+| 2. Shared helpers | DONE | 7a6567e | smoke PASS 24/24 |
+| 3. Nav shell + skip link + lang links | DONE | a11f244 | query-safe lang links verified over HTTP |
+| 4. `app.php` controller (PRG) | DONE | 4f33340 | `python tests/http_check.py` 14/14 PASS |
+| 5. `app.php` view + JS renderer | DONE | 6f5bc14 | Edge screenshots 1440/1024/768/390, empty/error/result |
+| 6. Motion + CSS cleanup | DONE | 05be169 | reveal + page-exit removed; tokens in place |
 | 7. `prepare_data.py` PHP output | TODO | | |
 | 8. Notices, enum labels, crop code | TODO | | |
 | 9. Diagnose/consult/tracker | TODO | | |
@@ -85,10 +85,10 @@
 
 **Interfaces:** none.
 
-- [ ] Write `tests/php_smoke.php` (CLI): require `includes/crops.php`; assert `rank_crops('clay','wet','high')[0]['code'] === 'rice'` and score `100.0`; `build_advisory(['crop'=>'rice','stage'=>'vegetative','soil'=>'clay','season'=>'wet','water'=>'high','problem'=>'none','area_ha'=>1.0])['fertilizer'] === ['N'=>48.0,'P'=>0.0,'K'=>18.0]`; `count(ranking) === 8`; `validate_advisory_input([... 'area_ha'=>'0'])['ok'] === false`; `kaggle_rank_crops(<rice centroid>)[0]['label'] === 'rice'`. Print `PASS n/n` or the failures; exit 1 on failure.
-- [ ] Run `php tests/php_smoke.php` → passes on current code (baseline).
-- [ ] Create `.gitattributes` (`* text=auto eol=lf`, `*.jpg binary`, `*.png binary`, `*.woff2 binary`); add `uploads/*.jpg` to `.gitignore`; `git rm --cached uploads/*.jpg`.
-- [ ] Commit: `test: add PHP smoke harness and LF attributes`.
+- [x] Write `tests/php_smoke.php` (CLI): require `includes/crops.php`; assert `rank_crops('clay','wet','high')[0]['code'] === 'rice'` and score `100.0`; `build_advisory(['crop'=>'rice','stage'=>'vegetative','soil'=>'clay','season'=>'wet','water'=>'high','problem'=>'none','area_ha'=>1.0])['fertilizer'] === ['N'=>48.0,'P'=>0.0,'K'=>18.0]`; `count(ranking) === 8`; `validate_advisory_input([... 'area_ha'=>'0'])['ok'] === false`; `kaggle_rank_crops(<rice centroid>)[0]['label'] === 'rice'`. Print `PASS n/n` or the failures; exit 1 on failure.
+- [x] Run `php tests/php_smoke.php` → passes on current code (baseline).
+- [x] Create `.gitattributes` (`* text=auto eol=lf`, `*.jpg binary`, `*.png binary`, `*.woff2 binary`); add `uploads/*.jpg` to `.gitignore`; `git rm --cached uploads/*.jpg`.
+- [x] Commit: `test: add PHP smoke harness and LF attributes`.
 
 ### Task 2: Shared helpers
 
@@ -102,10 +102,10 @@
 - `validate_advisory_input(array $in): array` keeps `ok/errors/data` and adds `field_errors: array<string, list<string>>` keyed by input name; `validate_kaggle_input` likewise keyed by feature name.
 
 Steps:
-- [ ] Add failing asserts to `tests/php_smoke.php` for each helper plus `field_errors['area_ha']` when area is `0`; run → fails (undefined function / missing key).
-- [ ] Implement in `includes/helpers.php`, and the `field_errors` additions inside `validate_advisory_input()` / `validate_kaggle_input()` in `includes/crops.php`.
-- [ ] Run `php tests/php_smoke.php` → PASS.
-- [ ] Commit: `feat: add shared label, flash, date, csv and field-error helpers`.
+- [x] Add failing asserts to `tests/php_smoke.php` for each helper plus `field_errors['area_ha']` when area is `0`; run → fails (undefined function / missing key).
+- [x] Implement in `includes/helpers.php`, and the `field_errors` additions inside `validate_advisory_input()` / `validate_kaggle_input()` in `includes/crops.php`.
+- [x] Run `php tests/php_smoke.php` → PASS.
+- [x] Commit: `feat: add shared label, flash, date, csv and field-error helpers`.
 
 ---
 
@@ -117,11 +117,11 @@ Steps:
 
 **Interfaces (DOM contract):** `.site-nav`, `#nav-toggle[aria-expanded][aria-controls="nav-menu"]`, `<details class="nav-more"><summary>More</summary>…`, active link `aria-current="page"`, `<a class="skip-link" href="#main">Skip to content</a>`.
 
-- [ ] Rewrite `nav.php`: brand left; primary links Get Advisory, Saved Advisories, Growth Tracker; `<details class="nav-more">` holding Prices, Consultation, Diagnose Crop, Calendar, Library, Notifications (unread badge), Farms, Settings, Admin (role-gated), Logout; language switch EN/TL/CEB built from current `REQUEST_URI` with only the `lang` param replaced (preserves `id`, `q`, `record`).
-- [ ] `app.js`: `#nav-toggle` toggles `hidden` on `#nav-menu` + `aria-expanded`; Escape closes; `details.nav-more` closes on outside click/Escape.
-- [ ] `app.css`: `.skip-link` (visually hidden until focused, visible focus ring), `:focus-visible` outline using `--focus-ring`, mobile nav panel.
-- [ ] Verify: `GET /detail.php?id=5&lang=en` keeps `id`; `GET /records.php?q=x&lang=tl` keeps `q`; focused skip link visible on Tab.
-- [ ] Commit: `feat(nav): single-row nav, mobile menu, skip link, query-safe lang switch`.
+- [x] Rewrite `nav.php`: brand left; primary links Get Advisory, Saved Advisories, Growth Tracker; `<details class="nav-more">` holding Prices, Consultation, Diagnose Crop, Calendar, Library, Notifications (unread badge), Farms, Settings, Admin (role-gated), Logout; language switch EN/TL/CEB built from current `REQUEST_URI` with only the `lang` param replaced (preserves `id`, `q`, `record`).
+- [x] `app.js`: `#nav-toggle` toggles `hidden` on `#nav-menu` + `aria-expanded`; Escape closes; `details.nav-more` closes on outside click/Escape.
+- [x] `app.css`: `.skip-link` (visually hidden until focused, visible focus ring), `:focus-visible` outline using `--focus-ring`, mobile nav panel.
+- [x] Verify: `GET /detail.php?id=5&lang=en` keeps `id`; `GET /records.php?q=x&lang=tl` keeps `q`; focused skip link visible on Tab.
+- [x] Commit: `feat(nav): single-row nav, mobile menu, skip link, query-safe lang switch`.
 
 ### Task 4: `app.php` controller — PRG, owned record view, session Kaggle result, field errors
 
@@ -135,10 +135,10 @@ Steps:
 - Remove global stats query and hard-coded stat cards from `app.php`.
 
 Steps:
-- [ ] Extend `tests/http_check.py`: valid POST → 302 to `app.php?record=<id>`; following redirect contains `id="results"` and 8 `.rank-row` elements; a second GET does not change `COUNT(*) FROM advisory_records`; invalid `area_ha=0` POST → 200 with `.error-summary[role=alert]` linking `#area_ha`; a second user opening the first user's record sees "Record not found". Run → fails.
-- [ ] Implement controller changes in `app.php`.
-- [ ] Run `python tests/http_check.py` and `php tests/php_smoke.php` → PASS.
-- [ ] Commit: `fix(app): PRG flow, owned record view, session kaggle result, field errors`.
+- [x] Extend `tests/http_check.py`: valid POST → 302 to `app.php?record=<id>`; following redirect contains `id="results"` and 8 `.rank-row` elements; a second GET does not change `COUNT(*) FROM advisory_records`; invalid `area_ha=0` POST → 200 with `.error-summary[role=alert]` linking `#area_ha`; a second user opening the first user's record sees "Record not found". Run → fails.
+- [x] Implement controller changes in `app.php`.
+- [x] Run `python tests/http_check.py` and `php tests/php_smoke.php` → PASS.
+- [x] Commit: `fix(app): PRG flow, owned record view, session kaggle result, field errors`.
 
 ### Task 5: `app.php` view + `app.js` result renderer — task-first workspace
 
@@ -146,20 +146,20 @@ Steps:
 
 **Interfaces (markup):** `#results[tabindex="-1"]`, `.result-empty`, `.top-pick` (name, `.score-badge`, rating), `.kpi-row` (N/P/K kg, area, stage), `.rank-list` with 8 `.rank-row` (`.rank-name`, `.rank-track > .rank-fill`, `.rank-score`, `.rank-rating`), `.advice-list`, `.result-actions` (Print, View record, New advisory), `.error-summary[role="alert"][tabindex="-1"]`, `.field-error`.
 
-- [ ] Left column: card "Crop & farm" (farmer name, crop, stage, area, soil, season, water, problem) in a 2-col grid + saved-farm `<select id="farm_id">`; `<details>` Farm location (province/city/barangay); `<details>` Soil-test data — 22-crop match (7 inputs + weather row + presets + hint); sticky submit button "Get my advisory"; error summary at top linking each invalid field; inline `.field-error` with `aria-invalid` and `aria-describedby`.
-- [ ] Right column (`aria-live="polite"`): composed empty state ("Fill in Crop & farm to see your ranking"); result card with top pick, rating, KPI row, 8-crop ranking bars (score text + rating text, not color alone), advisory `<details>` sections, pests/diseases/tips, print + view record actions. On load with `#results`, scroll into view and move focus to `#results`; on mobile results render above the form when present.
-- [ ] Remove from `app.php`: stats-grid, "How CropAdvisory works", photo card, FAQ, supported-crops grid (moved to landing in Task 11). Keep all form field names, CSRF field, and server messages.
-- [ ] `app.js` `renderResult` emits the same markup (escaped) including ranking bars.
-- [ ] Verify with Edge headless at 1440 / 1024 / 768 / 390 CSS px: empty, validation-error, result; keyboard tab order; print preview hides nav/form.
-- [ ] Commit: `feat(app): new task-first advisory workspace with 8-crop ranking results`.
+- [x] Left column: card "Crop & farm" (farmer name, crop, stage, area, soil, season, water, problem) in a 2-col grid + saved-farm `<select id="farm_id">`; `<details>` Farm location (province/city/barangay); `<details>` Soil-test data — 22-crop match (7 inputs + weather row + presets + hint); sticky submit button "Get my advisory"; error summary at top linking each invalid field; inline `.field-error` with `aria-invalid` and `aria-describedby`.
+- [x] Right column (`aria-live="polite"`): composed empty state ("Fill in Crop & farm to see your ranking"); result card with top pick, rating, KPI row, 8-crop ranking bars (score text + rating text, not color alone), advisory `<details>` sections, pests/diseases/tips, print + view record actions. On load with `#results`, scroll into view and move focus to `#results`; on mobile results render above the form when present.
+- [x] Remove from `app.php`: stats-grid, "How CropAdvisory works", photo card, FAQ, supported-crops grid (moved to landing in Task 11). Keep all form field names, CSRF field, and server messages.
+- [x] `app.js` `renderResult` emits the same markup (escaped) including ranking bars.
+- [x] Verify with Edge headless at 1440 / 1024 / 768 / 390 CSS px: empty, validation-error, result; keyboard tab order; print preview hides nav/form.
+- [x] Commit: `feat(app): new task-first advisory workspace with 8-crop ranking results`.
 
 ### Task 6: Motion and CSS cleanup
 
 **Files:** Modify `app.css`, `app.js`.
 
-- [ ] Remove `.reveal`/IntersectionObserver block and the 280 ms link `page-exit` delay in `app.js`; remove `body{animation:pageIn}`, `.card{animation:fadeUp}`, hero stagger rules; keep bar-grow + hover/press feedback, all disabled under `prefers-reduced-motion`.
-- [ ] Define tokens in `:root` (colors, radii 14/10/pill, spacing scale, `--focus-ring`); replace raw default-blue links with one green underline style; remove duplicate `.kv div` rule (`app.css` lines ~253-257).
-- [ ] Commit: `refactor(css): calm design tokens, remove scroll-reveal and page-exit delays`.
+- [x] Remove `.reveal`/IntersectionObserver block and the 280 ms link `page-exit` delay in `app.js`; remove `body{animation:pageIn}`, `.card{animation:fadeUp}`, hero stagger rules; keep bar-grow + hover/press feedback, all disabled under `prefers-reduced-motion`.
+- [x] Define tokens in `:root` (colors, radii 14/10/pill, spacing scale, `--focus-ring`); replace raw default-blue links with one green underline style; remove duplicate `.kv div` rule (`app.css` lines ~253-257).
+- [x] Commit: `refactor(css): calm design tokens, remove scroll-reveal and page-exit delays`.
 
 ---
 
