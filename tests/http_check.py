@@ -87,15 +87,17 @@ def record_count():
     return int(out.stdout.strip() or "0")
 
 
-def cleanup(record_id):
+def cleanup(record_id, notif_before=None):
     if not record_id:
         return
     code = (
         "require 'includes/db.php'; $p = db_pdo(); if ($p) {"
         f"$p->prepare('DELETE FROM advisory_records WHERE id = ?')->execute([{int(record_id)}]);"
         f"$p->prepare(\"DELETE FROM notifications WHERE message LIKE ?\")->execute(['%advisory #{int(record_id)}:%']);"
-        "}"
     )
+    if notif_before is not None:
+        code += f"$p->prepare('DELETE FROM notifications WHERE id > ?')->execute([{int(notif_before)}]);"
+    code += "}"
     subprocess.run(["php", "-r", code], cwd=str(ROOT), capture_output=True, text=True)
 
 
@@ -146,6 +148,7 @@ def main():
     _, page = get(follow, "/app.php")
     token = csrf_from(page)
     before = record_count()
+    notif_before = int(php_run("require 'includes/db.php'; echo (int)db_pdo()->query('SELECT COALESCE(MAX(id), 0) FROM notifications')->fetchColumn();") or "0")
     created_id = None
     try:
         data = {
@@ -183,7 +186,7 @@ def main():
         check("error summary links #area_ha", 'href="#area_ha"' in bad_html)
         check("invalid area does not create record", record_count() == (before + (1 if created_id else 0)))
     finally:
-        cleanup(created_id)
+        cleanup(created_id, notif_before)
 
     # 3. Another user cannot open the record
     if created_id:
