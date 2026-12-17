@@ -5,3 +5,6 @@ includes/config.php
 __pycache__/
 .superpowers/
 uploads/*.jpg
+
+.vercel
+.env*
