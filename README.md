@@ -1,5 +1,7 @@
 # CropAdvisory — ICS106 WST Final Project
 
+**Live app:** https://cropadvisory-dun.vercel.app — PHP 8.5 on Vercel (`vercel-php`) with Supabase PostgreSQL (schema in `supabase/migrations/`). The local setup below still works with MySQL/MariaDB.
+
 A database-driven web application that helps Filipino small-scale farmers choose a crop
 and get stage-specific advisory (fertilizer, water, soil, season, pest/disease guidance)
 from their farm conditions: soil type, season, water availability, growth stage,

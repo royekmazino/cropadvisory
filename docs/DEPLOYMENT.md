@@ -1,6 +1,6 @@
 # Deploying CropAdvisory on Vercel (via GitHub)
 
-> Status: **code ready, deployment pending** — Phases 5 & 6 code (Tasks 18–23) is implemented; awaiting Vercel login/import and Supabase credentials to apply the migration, copy local data, set env vars and verify production.
+> Status: **LIVE** — deployed 2026-12-18 on Vercel with Supabase PostgreSQL (see Production URL below).
 
 ## How it works
 
@@ -33,14 +33,11 @@
 ## One-time setup checklist
 
 1. **Database — Supabase PostgreSQL (repo already connected)**
-   - Apply `supabase/migrations/20261218000001_cropadvisory_schema.sql` (PostgreSQL tables incl.
-     `php_sessions`, `diagnosis_photos`, seeds) to the Supabase project via SQL editor or Supabase CLI.
+   - **Done.** Project `sqxjnatldixpcawjbsbr`, migration `supabase/migrations/20261218000001_cropadvisory_schema.sql` applied (12 tables incl. `php_sessions`, `diagnosis_photos`, seeds). Connected via session pooler `aws-1-eu-west-1.pooler.supabase.com:5432`, user `postgres.sqxjnatldixpcawjbsbr`, `sslmode=require` (session pooler keeps `SET TIME ZONE 'Asia/Manila'` and DB sessions consistent; transaction pooler 6543 also works for queries because `ATTR_EMULATE_PREPARES` is on).
    - Get connection details from Supabase → Project Settings → Database: pooler host
      (`aws-0-<region>.pooler.supabase.com`), port `6543` (transaction pooler) or `5432` (session),
      database `postgres`, user `postgres.<project-ref>`, password.
-   - Copy the existing local MySQL data once (Task 23):
-     `php scripts/migrate_mysql_to_supabase.php --with-files` with Supabase env vars set; re-run to
-     confirm idempotency (counts match, second run adds 0 rows).
+   - **Done.** `php scripts/migrate_mysql_to_supabase.php --with-files` copied local MySQL data (4 users, 10 advisory records, 1 farm, 34 notifications, 18 prices, 22 Kaggle profiles; an extra seeded `Sample Farmer` record exists on Supabase) and advanced identity sequences; second run added 0 rows. Re-runnable at any time with the Supabase env vars set.
 2. **Vercel project**
    - Dashboard → Add New → Project → Import `royekmazino/cropadvisory`.
    - Framework preset: Other; root directory: default; production branch: `main`; region: `sin1` (set in `vercel.json`).
@@ -100,4 +97,9 @@ Manual checklist:
 
 ## Production URL
 
-_To be filled in by Task 20._
+**https://cropadvisory-dun.vercel.app** (Vercel project `personal-projects-820b/cropadvisory`, region `sin1`).
+
+- Deployed from branch `main` (commit `8467b8a`) via `npx vercel deploy --prod` using the CLI login of `royekmazino`.
+- **GitHub push-to-deploy is not connected yet:** `vercel git connect` failed because Vercel's GitHub App is not authorized for the private repo. Fix once in Vercel Dashboard → project **cropadvisory** → Settings → Git → connect `royekmazino/cropadvisory` (grant the Vercel GitHub App access). Until then, redeploy with `npx vercel deploy --prod` from the repo root; rollback via Vercel Dashboard → Deployments → Promote.
+- Env vars (Production + Preview): `DB_DRIVER=pgsql`, `DB_HOST=aws-1-eu-west-1.pooler.supabase.com`, `DB_PORT=5432`, `DB_NAME=postgres`, `DB_USER=postgres.sqxjnatldixpcawjbsbr`, `DB_PASS` (secret), `DB_SSLMODE=require`, `DB_SESSIONS=1`.
+- Verified 2026-12-18: `BASE_URL=https://cropadvisory-dun.vercel.app python tests/http_check.py` → 18/18 PASS; `/` and `app.css?v=5` return 200; `/includes/config.php` → 404; login session cookie is `Secure; HttpOnly; SameSite=Lax`; DB sessions stored in `php_sessions`.

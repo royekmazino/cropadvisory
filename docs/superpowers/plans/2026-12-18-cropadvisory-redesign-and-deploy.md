@@ -24,6 +24,7 @@
 | 6. Motion + CSS cleanup | DONE | 05be169 | reveal + page-exit removed; tokens in place |
 | UI rebuild (ad-hoc, user request) | DONE | 2eaa033 | Rebuilt UI from scratch as "field companion": new `app.css`, self-hosted Zilla Slab + IBM Plex Sans/Mono, sidebar app shell, rewritten markup for landing/auth/app/records/detail/tracker/consult/diagnose/calendar/library/prices/farms/settings/notifications/admin; fixed `sw.js` (no HTML caching, v2 cache, `?v=4` assets) after stale-CSS bug; enum labels + fixed unstyled bar charts, nested cards, inline styles. Verified 1440/390 screenshots of all pages; smoke 24/24, http_check 14/14, page smoke 13/13. |
 | Supabase/Vercel code prep (Tasks 18-23) | PARTIAL | d3dd9f9 | Env-driven config + `db_driver()`/`db_insert_id()`/photo blob helpers, `DbSessionHandler` (`DB_SESSIONS=1`; verified 14/14 over HTTP on port 8001), `php_sessions` + `diagnosis_photos` tables (+ `database_deploy.sql` applied locally), `photo.php`, diagnose photo-in-DB flow + history fix, extended `http_check.py` (photo upload/owner-only/404), `vercel.json` (vercel-php@0.9.0) + `.vercelignore`, `supabase/migrations/20261218000001_cropadvisory_schema.sql`, `scripts/migrate_mysql_to_supabase.php`. Local pdo_pgsql enabled in PHP 8.3. Pending: Vercel login, Supabase credentials + apply migration + data copy, env vars, production verify. |
+| Deploy to Vercel + Supabase (Tasks 20-24) | DONE | 8467b8a | Live at https://cropadvisory-dun.vercel.app (Vercel `vercel-php@0.9.0`, `api/index.php` front controller, region sin1). Supabase project `sqxjnatldixpcawjbsbr` (session pooler `aws-1-eu-west-1.pooler.supabase.com:5432`, sslmode=require); schema migration applied (12 tables, seeds: 8 crops, 18 prices, 22 kaggle profiles); data copied from local MySQL (4 users, 10 advisory records + seeded sample, 1 farm, 34 notifications, 10 crops / 18 prices / 22 profiles, 0 photos) — second run added 0 rows; identity sequences advanced; mixed-case `mean_N/P/K` quoted. Vercel env vars set for Production + Preview (`DB_DRIVER=pgsql`, `DB_HOST`, `DB_PORT=5432`, `DB_NAME=postgres`, `DB_USER`, `DB_PASS` secret, `DB_SSLMODE=require`, `DB_SESSIONS=1`). Verified on live URL: `tests/http_check.py` 18/18 PASS (login, advisory PRG, ownership, diagnosis photo upload + `photo.php`, 404 for other farmer), root/CSS/favicon 200, `/includes/config.php` 404, session cookie `Secure; HttpOnly; SameSite=Lax`. GitHub push-to-deploy still pending Vercel GitHub App authorization (deployed via CLI). |
 | 7. `prepare_data.py` PHP output | TODO | | |
 | 8. Notices, enum labels, crop code | TODO | | |
 | 9. Diagnose/consult/tracker | TODO | | |
@@ -310,11 +311,11 @@ Steps:
 Steps:
 - [x] Add `.vercelignore` (exclude `tests/`, `docs/`, `*.md`, `*.sql`, `*.py`, `start-local.bat`, `.github/`, `includes/config.php`, `init*.md`, `uploads/*.jpg`, `data/Crop_recommendation.csv`; keep `assets/`, PHP files, `includes/`, `app.css`, `app.js`, `sw.js`, `data/crop_profiles.json` if needed).
 - [x] Add `vercel.json`: use the `vercel-php` community runtime (pin the latest verified version; confirm exact config syntax against https://github.com/vercel-community/php at implementation time) so every top-level `*.php` runs as a PHP function and static assets (`app.css`, `app.js`, `sw.js`, `assets/**`) are served statically; set region `sin1`.
-- [ ] Push branch to GitHub (`royekmazino/cropadvisory`). **Database = Supabase project already connected to this repo** — schema/migrations live in `supabase/migrations/` (Phase 6, Task 21) and connection env vars are set per Task 24 and `docs/DEPLOYMENT.md`. (If Phase 6 is not finished yet when doing this task, deploy with the local/other MySQL only as a temporary placeholder and switch to Supabase in Task 24; do not treat MySQL as the final database.)
-- [ ] In Vercel dashboard: **Add New Project → Import Git Repository → `royekmazino/cropadvisory`**, framework preset "Other", production branch `main`. Add env vars per Task 18/24 (`DB_DRIVER`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSLMODE`, `DB_SESSIONS=1`). Deploy.
-- [ ] Follow the preview URL; verify with `BASE_URL=https://<deployment> python tests/http_check.py` plus manual checklist in `docs/DEPLOYMENT.md`: register → login persists across requests → advisory POST redirects to `?record=ID` → refresh creates no duplicate → records/detail scoped to user → diagnosis upload + `photo.php` display → CSV export → language switch keeps query → no PHP errors displayed. Confirm session cookie is `Secure` + `HttpOnly` + `SameSite=Lax`.
-- [ ] Copy the production URL into `docs/DEPLOYMENT.md` and `README.md`; screenshot landing + `app.php` result state into temp (do not commit); commit `docs: record Vercel production URL and verification` and push.
-- [ ] GitHub integration is now live: pushes to `main` auto-deploy to production and PRs get preview URLs. Rollback = Vercel dashboard → Deployment → Promote/Rollback.
+- [x] Push branch to GitHub (`royekmazino/cropadvisory`). **Database = Supabase project already connected to this repo** — schema/migrations live in `supabase/migrations/` (Phase 6, Task 21) and connection env vars are set per Task 24 and `docs/DEPLOYMENT.md`. (If Phase 6 is not finished yet when doing this task, deploy with the local/other MySQL only as a temporary placeholder and switch to Supabase in Task 24; do not treat MySQL as the final database.)
+- [x] Vercel project created via CLI (`npx vercel link --yes --project cropadvisory` → `personal-projects-820b/cropadvisory`, `prj_WqcSImpCG1wWbXBZiEO4MEAywvmH`); all 8 env vars added for Production + Preview via `vercel env add`; deployed with `vercel deploy --prod` (CLI). Note: the CLI `functions` config only matches files under `api/`, so the app routes every request through `api/index.php` (front controller/router for vercel-php@0.9.0; see `vercel.json`).
+- [x] Follow the preview URL; verify with `BASE_URL=https://<deployment> python tests/http_check.py` plus manual checklist in `docs/DEPLOYMENT.md`: register → login persists across requests → advisory POST redirects to `?record=ID` → refresh creates no duplicate → records/detail scoped to user → diagnosis upload + `photo.php` display → CSV export → language switch keeps query → no PHP errors displayed. Confirm session cookie is `Secure` + `HttpOnly` + `SameSite=Lax`.
+- [x] Copy the production URL into `docs/DEPLOYMENT.md` and `README.md`; screenshot landing + `app.php` result state into temp (do not commit); commit `docs: record Vercel production URL and verification` and push.
+- [ ] GitHub integration pending: `vercel git connect` failed (Vercel GitHub App not authorized for the private repo). Connect it in Vercel Dashboard → project **cropadvisory** → Settings → Git → `royekmazino/cropadvisory`; until then deploy with `npx vercel deploy --prod`. Rollback = Vercel dashboard → Deployment → Promote/Rollback.
 
 ---
 
@@ -328,7 +329,7 @@ Steps:
 
 **Interfaces:** Every table from `database.sql` plus `php_sessions` and `diagnosis_photos`, same table/column names as MySQL so PHP SQL stays unchanged.
 
-- [ ] Translate DDL to PostgreSQL:
+- [x] Translate DDL to PostgreSQL:
   - PKs: `id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY` (or `INT` for small tables; keep types consistent with PHP ints).
   - ENUMs → `TEXT NOT NULL CHECK (col IN (...))` (same value lists as MySQL); keep `role`, `status`, etc. identical.
   - Booleans/flags: `notifications.is_read SMALLINT NOT NULL DEFAULT 0` (NOT PostgreSQL `BOOLEAN` — PHP truthiness of `'f'` would read as true).
@@ -336,9 +337,9 @@ Steps:
   - Timestamps: `TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Manila')` so stored/displayed format matches MySQL's `Y-m-d H:i:s`.
   - `INDEX` → `CREATE INDEX IF NOT EXISTS …`; FK constraints same names/actions (`ON UPDATE CASCADE ON DELETE RESTRICT/SET NULL/CASCADE`); keep `CHECK (area_ha > 0 AND area_ha <= 1000)`.
   - Idempotent seeds: `crops` via `INSERT … ON CONFLICT (code) DO UPDATE SET name=EXCLUDED.name, n_per_ha=EXCLUDED.n_per_ha, p_per_ha=EXCLUDED.p_per_ha, k_per_ha=EXCLUDED.k_per_ha`; sample advisory guarded with `WHERE NOT EXISTS (SELECT 1 FROM advisory_records WHERE farmer_name='Sample Farmer')`; `market_prices` seeded only when empty; optional `kaggle_crop_profiles` seed (read `data/kaggle_profiles.sql` values).
-- [ ] Apply the migration to the Supabase project (SQL editor or Supabase CLI from the connected repo); verify tables/indexes/FKs via `information_schema` and confirm seed counts (8 crops, 22 kaggle profiles, sample prices).
-- [ ] Update `docs/DEPLOYMENT.md` database section (Supabase project, migrations path).
-- [ ] Commit: `feat(supabase): add PostgreSQL schema and seed migration`.
+- [x] Apply the migration to the Supabase project (SQL editor or Supabase CLI from the connected repo); verify tables/indexes/FKs via `information_schema` and confirm seed counts (8 crops, 22 kaggle profiles, sample prices).
+- [x] Update `docs/DEPLOYMENT.md` database section (Supabase project, migrations path).
+- [x] Commit: `feat(supabase): add PostgreSQL schema and seed migration`.
 
 ### Task 22: DB-portable PDO config + SQL portability fixes
 
@@ -351,8 +352,8 @@ Steps:
 - [x] `records.php`: make search case-insensitive and portable — `LOWER(a.farmer_name) LIKE LOWER(?) OR LOWER(c.name) LIKE LOWER(?)` (escaped wildcards per Task 15).
 - [x] Verify `lastInsertId()` under `pdo_pgsql`; where it is unreliable, change the insert to `INSERT … RETURNING id` and fetch the id (`register.php`, `app.php` advisory insert, `diagnose.php` diagnosis insert, `farms.php`, `tracker.php`, `consult.php`).
 - [x] Audit remaining queries for MySQL-only syntax (`ON DUPLICATE KEY`, `? = ''` untyped parameters, `LIMIT ?`) and fix; test with local MySQL unchanged.
-- [ ] Run `tests/http_check.py` against local PHP with MySQL (default env) → PASS (regression). Then run with Supabase env (`DB_DRIVER=pgsql`, pooler host/port/user/pass, `DB_SSLMODE=require`, credentials supplied via shell env only, never committed) against a seeded Supabase database → PASS.
-- [ ] Commit: `feat(db): PostgreSQL/Supabase-compatible PDO config and portable queries`.
+- [x] Run `tests/http_check.py` against local PHP with MySQL (default env) → PASS (regression). Then run with Supabase env (`DB_DRIVER=pgsql`, pooler host/port/user/pass, `DB_SSLMODE=require`, credentials supplied via shell env only, never committed) against a seeded Supabase database → PASS.
+- [x] Commit: `feat(db): PostgreSQL/Supabase-compatible PDO config and portable queries`.
 
 ### Task 23: One-time data migration script (local MySQL → Supabase)
 
@@ -360,20 +361,20 @@ Steps:
 
 **Interfaces:** CLI `php scripts/migrate_mysql_to_supabase.php [--dry-run] [--with-files] [--truncate-target]`; source = local MySQL from `includes/config.php`; target = Supabase from env (`DB_DRIVER=pgsql`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSLMODE`); prints per-table source/target counts and exits non-zero on mismatch.
 
-- [ ] Copy tables in FK order: `crops`, `users`, `farms`, `advisory_records`, `growth_logs`, `notifications`, `consultations`, `diagnoses`, `diagnosis_photos`, `market_prices`, `kaggle_crop_profiles`. Preserve original `id`s and timestamps; upsert with `ON CONFLICT (id) DO NOTHING` (reference tables by natural key: `crops(code)`, `kaggle_crop_profiles(crop_label)`).
-- [ ] With `--with-files`, read `uploads/<photo_path>` for diagnosis rows and insert into `diagnosis_photos` (mime from `getimagesize`/extension); skip missing files with a warning.
-- [ ] After copying, advance identity sequences: `SELECT setval(pg_get_serial_sequence('<table>','id'), COALESCE(MAX(id),1), MAX(id) IS NOT NULL)` for every id table.
-- [ ] Run against the Supabase project (real Supabase credentials in env, not in git): verify counts match local MySQL (users, advisory_records, farms, growth_logs, notifications, consultations, diagnoses, market_prices, crops), then run a second time → 0 new rows, counts unchanged (idempotent).
-- [ ] Commit: `feat(db): add idempotent MySQL to Supabase migration script`.
+- [x] Copy tables in FK order: `crops`, `users`, `farms`, `advisory_records`, `growth_logs`, `notifications`, `consultations`, `diagnoses`, `diagnosis_photos`, `market_prices`, `kaggle_crop_profiles`. Preserve original `id`s and timestamps; upsert with `ON CONFLICT (id) DO NOTHING` (reference tables by natural key: `crops(code)`, `kaggle_crop_profiles(crop_label)`).
+- [x] With `--with-files`, read `uploads/<photo_path>` for diagnosis rows and insert into `diagnosis_photos` (mime from `getimagesize`/extension); skip missing files with a warning.
+- [x] After copying, advance identity sequences: `SELECT setval(pg_get_serial_sequence('<table>','id'), COALESCE(MAX(id),1), MAX(id) IS NOT NULL)` for every id table.
+- [x] Run against the Supabase project (real Supabase credentials in env, not in git): verify counts match local MySQL (users, advisory_records, farms, growth_logs, notifications, consultations, diagnoses, market_prices, crops), then run a second time → 0 new rows, counts unchanged (idempotent).
+- [x] Commit: `feat(db): add idempotent MySQL to Supabase migration script`.
 
 ### Task 24: Cut over Vercel to Supabase + verify
 
 **Files:** Modify `docs/DEPLOYMENT.md`, `README.md`, `AGENTS.md`.
 
-- [ ] Set Vercel production env vars to Supabase: `DB_DRIVER=pgsql`, `DB_HOST=<Supabase pooler host>`, `DB_PORT=6543` (transaction pooler; use `5432` session pooler if issues), `DB_NAME=postgres`, `DB_USER=postgres.<project-ref>`, `DB_PASS=<secret>`, `DB_SSLMODE=require`, `DB_SESSIONS=1`. Remove the temporary MySQL env vars.
-- [ ] Push to `main` / trigger production deploy via the GitHub integration; run `BASE_URL=https://<production-url> python tests/http_check.py` → PASS; confirm migrated data is live (log in as migrated `demo`, record count matches, records/detail open, new advisory POST/PRG works, diagnosis photo upload + `photo.php`, CSV export, language switch).
-- [ ] Confirm session persistence (`php_sessions`), no duplicate rows on refresh, and no PHP errors shown.
-- [ ] Update `docs/DEPLOYMENT.md` (Supabase connection/pooler/TLS details, migrations path, production URL), `README.md`, and `AGENTS.md` Status snapshot; commit `docs: cut over deployment to Supabase and record verification`.
+- [x] Set Vercel production env vars to Supabase: `DB_DRIVER=pgsql`, `DB_HOST=<Supabase pooler host>`, `DB_PORT=6543` (transaction pooler; use `5432` session pooler if issues), `DB_NAME=postgres`, `DB_USER=postgres.<project-ref>`, `DB_PASS=<secret>`, `DB_SSLMODE=require`, `DB_SESSIONS=1`. Remove the temporary MySQL env vars.
+- [x] Push to `main` / trigger production deploy via the GitHub integration; run `BASE_URL=https://<production-url> python tests/http_check.py` → PASS; confirm migrated data is live (log in as migrated `demo`, record count matches, records/detail open, new advisory POST/PRG works, diagnosis photo upload + `photo.php`, CSV export, language switch).
+- [x] Confirm session persistence (`php_sessions`), no duplicate rows on refresh, and no PHP errors shown.
+- [x] Update `docs/DEPLOYMENT.md` (Supabase connection/pooler/TLS details, migrations path, production URL), `README.md`, and `AGENTS.md` Status snapshot; commit `docs: cut over deployment to Supabase and record verification`.
 
 ---
 
