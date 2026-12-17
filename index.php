@@ -13,7 +13,7 @@ $loggedIn = is_logged_in();
 <meta name="description" content="Tell CropAdvisory your soil, season, water and area. It ranks the crops that fit your farm and works out the fertilizer for your crop stage.">
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=8">
+<link rel="stylesheet" href="app.css?v=9">
 </head>
 <body class="landing">
 <header class="topbar" id="top">
@@ -40,10 +40,7 @@ $loggedIn = is_logged_in();
   </div>
 </header>
 
-<div class="landing-bg" aria-hidden="true">
-  <video id="hero-video" class="hero-video" src="assets/video/hero-1.mp4" poster="assets/video/hero-1.jpg" muted playsinline preload="metadata" tabindex="-1"
-    data-clips='["assets/video/hero-1.mp4","assets/video/hero-2.mp4","assets/video/hero-3.mp4","assets/video/hero-4.mp4","assets/video/hero-5.mp4"]'></video>
-</div>
+<?php require __DIR__ . '/includes/hero_bg.php'; ?>
 
 <main id="main">
   <section class="hero-stage" aria-labelledby="hero-title">
@@ -107,8 +104,6 @@ $loggedIn = is_logged_in();
       <p class="landing-note">Guidance only — confirm fertilizer and pesticide decisions with your Municipal Agriculture Office or DA and follow product labels.</p>
     </div>
   </section>
-
-  <button type="button" class="hero-pause" id="hero-pause" aria-label="Pause background video" hidden><i data-lucide="pause" aria-hidden="true"></i></button>
 </main>
 
 <footer class="landing-footer">
@@ -125,6 +120,6 @@ $loggedIn = is_logged_in();
   <div class="landing-lowdata" id="lowdata-slot"></div>
 </footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

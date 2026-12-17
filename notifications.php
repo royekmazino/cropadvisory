@@ -38,7 +38,7 @@ $today = date('Y-m-d');
 <title>Notifications — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=8">
+<link rel="stylesheet" href="app.css?v=9">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -84,6 +84,6 @@ $today = date('Y-m-d');
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 /* CropAdvisory service worker.
    Static assets only: cache-first with a versioned cache.
    Page navigations (private HTML) are never cached — always network. */
-var CACHE = 'cropadvisory-v2';
+var CACHE = 'cropadvisory-v3';
 var ASSETS = [
-  'app.css?v=8', 'app.js?v=8', 'assets/vendor/lucide.min.js', 'assets/fonts/fonts.css',
+  'app.css?v=9', 'app.js?v=9', 'assets/vendor/lucide.min.js', 'assets/fonts/fonts.css',
   'assets/fonts/plexsans.woff2', 'assets/fonts/plexmono-400.woff2', 'assets/fonts/plexmono-500.woff2',
   'assets/fonts/zillaslab-500.woff2', 'assets/fonts/zillaslab-600.woff2', 'assets/fonts/zillaslab-700.woff2',
   'assets/favicon.svg', 'assets/cursor.png', 'assets/cursor.svg', 'assets/farmer-field.jpg', 'assets/video/hero-1.jpg'

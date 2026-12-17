@@ -485,6 +485,52 @@
     });
   }
 
+  // ---- Top progress bar: shows only when a page navigation actually waits ----
+  (function navProgress() {
+    var bar = null, showTimer = null, safetyTimer = null;
+    function start() {
+      if (showTimer !== null || safetyTimer !== null) return;
+      showTimer = window.setTimeout(function () {
+        showTimer = null;
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "nav-progress";
+          bar.setAttribute("aria-hidden", "true");
+          document.body.appendChild(bar);
+        }
+        bar.classList.remove("is-done");
+        void bar.offsetWidth; // restart the width transition
+        bar.classList.add("is-on");
+        safetyTimer = window.setTimeout(done, 15000); // never leave it stuck on a cancelled navigation
+      }, 120);
+    }
+    function done() {
+      if (showTimer !== null) { window.clearTimeout(showTimer); showTimer = null; }
+      if (safetyTimer !== null) { window.clearTimeout(safetyTimer); safetyTimer = null; }
+      if (!bar) return;
+      bar.classList.remove("is-on");
+      bar.classList.add("is-done");
+    }
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return; // hash / same page
+      start();
+    });
+    document.addEventListener("submit", function (e) {
+      if (e.defaultPrevented || document.body.getAttribute("data-mode") === "api") return;
+      var f = e.target;
+      if (!f || (f.method && f.method.toLowerCase() !== "post") || (f.target && f.target !== "_self")) return;
+      start();
+    });
+    window.addEventListener("pageshow", done);
+    window.addEventListener("pagehide", done);
+  })();
+
   // Offline support: cache the app shell/assets with a service worker.
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () { /* optional */ });

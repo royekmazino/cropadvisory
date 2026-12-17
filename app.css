@@ -424,6 +424,17 @@ body.auth-page{display:flex;flex-direction:column;min-height:100vh}
 .auth-card .btn-block{margin-top:20px}
 .auth-foot{font-size:.86rem;color:var(--muted);margin:16px 0 0;line-height:1.55}
 .auth-page footer{text-align:center;padding:0 16px 26px;color:var(--faint);font-size:.78rem}
+/* Auth over the shared background video (same layer as the landing page) */
+body.auth-page{position:relative;background:#0b1f15}
+.auth-page .auth-shell,.auth-page footer{position:relative;z-index:2}
+.auth-page .brand,.auth-page .brand:hover{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.auth-page .auth-head .auth-links a:not(.btn){color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.auth-page .auth-head .auth-links a:not(.btn):hover{background:rgba(255,255,255,.16);color:#fff}
+.auth-page .auth-head .btn-secondary{background:rgba(8,22,15,.3);color:#fff;border-color:rgba(255,255,255,.75);backdrop-filter:blur(4px)}
+.auth-page .auth-head .btn-secondary:hover{background:rgba(255,255,255,.16);color:#fff;border-color:#fff}
+.auth-page footer{color:rgba(255,255,255,.76);text-shadow:0 1px 10px rgba(0,0,0,.35);padding-bottom:70px}
+.auth-page input{cursor:text}
+.auth-page .auth-head .btn-sm{white-space:nowrap}
 
 /* ---------- Footer (legacy pages without sidebar) ---------- */
 footer{text-align:center;color:var(--faint);font-size:.8rem;padding:18px 16px 28px}
@@ -492,6 +503,12 @@ footer{text-align:center;color:var(--faint);font-size:.8rem;padding:18px 16px 28
   .crops{padding-bottom:46px}
   .landing-footer{padding:24px 16px 30px}
   .auth-card{padding:22px 18px 20px}
+  .auth-head{gap:8px}
+  .auth-head .brand{font-size:1.06rem;gap:7px}
+  .auth-head .brand-mark{width:28px;height:28px}
+  .auth-head .auth-links{gap:2px}
+  .auth-head .auth-links a:not(.btn){font-size:.82rem;padding:6px 7px}
+  .auth-head .btn-sm{padding:6px 10px;font-size:.8rem}
   .empty-result{padding:34px 18px}
   .page-head h1{font-size:1.55rem}
 }
@@ -522,12 +539,17 @@ div:focus-within > label{color:var(--green)}
 
 /* Page-to-page view transitions (cross-document, progressive enhancement) */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vt-out .18s cubic-bezier(.2,.7,.2,1) both}
-::view-transition-new(root){animation:vt-in .24s cubic-bezier(.2,.7,.2,1) both}
+::view-transition-old(root){animation:vt-out .14s cubic-bezier(.2,.7,.2,1) both}
+::view-transition-new(root){animation:vt-in .18s cubic-bezier(.2,.7,.2,1) both}
 @keyframes vt-out{to{opacity:0}}
 @keyframes vt-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes page-enter{from{opacity:0}to{opacity:1}}
 @supports not (view-transition-name: none){main{animation:page-enter .16s ease-out both}}
+
+/* Top progress bar: feedback only when a page takes longer than ~120ms to arrive */
+.nav-progress{position:fixed;top:0;left:0;z-index:200;height:3px;width:0;background:linear-gradient(90deg,var(--yellow),#ffe08a);box-shadow:0 0 10px rgba(255,201,60,.7);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.nav-progress.is-on{opacity:1;width:82%;transition:width 2.4s cubic-bezier(.1,.6,.2,1),opacity .1s ease}
+.nav-progress.is-done{opacity:0;width:100%;transition:opacity .18s ease}
 
 /* Landing page: sprout cursor + "pollen" follower dot (desktop, fine pointer only) */
 :root{--cursor-sprout:url('assets/cursor.png') 3 2,url('assets/cursor.svg') 3 2,auto}
