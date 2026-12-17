@@ -8,7 +8,7 @@ Read this first. It lets any new session pick up the work without re-reading the
 - **Active plan:** [`docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md`](docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md) — tick its checkboxes and update its Progress Log as you finish tasks.
 - **Deployment runbook:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (Vercel via GitHub + **Supabase PostgreSQL** — Phases 5 & 6).
 - **Database:** Production = **Supabase PostgreSQL** (the Supabase project is already connected to the `cropadvisory` repo). Current local MySQL (`cropadvisory_db`) is the one-time migration source and local dev fallback. PostgreSQL schema lives in `supabase/migrations/` (Task 21); data copy script `scripts/migrate_mysql_to_supabase.php` (Task 23).
-- **Current phase:** Phase 0 + Phase 1 complete (Tasks 1–6). Ad-hoc full UI rebuild on branch `feat/app-redesign` (user rejected "field bulletin"; rebuilt from scratch as "field companion": sidebar app shell, new markup for every page, new tokens/fonts, `sw.js` fixed so stale CSS is no longer cached). Next task: **Task 7** (`prepare_data.py` PHP output). Tests: `php tests/php_smoke.php`, `python tests/http_check.py`. Screenshot note: headless Edge clamps CSS width to 492px; for a true 390px capture render the page inside a 390px-wide iframe wrapper and screenshot that.
+- **Current phase:** Phase 0 + Phase 1 complete (Tasks 1–6), full UI rebuild ("field companion"), and Tasks 18–23 code complete on branch `feat/app-redesign` (`d3dd9f9`). Deploying to Vercel + Supabase: pending Vercel login/import, Supabase project credentials (apply `supabase/migrations/20261218000001_cropadvisory_schema.sql`), `php scripts/migrate_mysql_to_supabase.php --with-files`, Vercel env vars, then switch production branch `main` and run `BASE_URL=... python tests/http_check.py`. Local PHP 8.3 now has `pdo_pgsql`/`pgsql` enabled in its `php.ini`; local test server on :8001 runs with `DB_SESSIONS=1`. Next plan task after deploy: **Task 7** (`prepare_data.py` PHP output). Tests: `php tests/php_smoke.php`, `php tests/session_check.php`, `python tests/http_check.py`.
 - **Remaining UI debt:** compress hero images (Task 14), CSS `@import` for fonts still at top of `app.css` (Task 14), consult/tracker/diagnose POST flows still show some notices as green (Task 8), `app.py`/`demo.html` preview not updated to the new CSS, pagination on records (optional).
 
 ## What this project is
@@ -31,7 +31,8 @@ prices.php/calendar.php/library.php/settings.php/admin.php/export.php
 includes/
   helpers.php           h(), CSRF, session start, lang cookie + translations (lang.php)
   auth.php              current_user(), require_login(), login/logout_session(), safe_next()
-  db.php                db_pdo() -> PDO or null (graceful degradation; never throws to page)
+  db.php                db_pdo() -> PDO or null (MySQL or PostgreSQL by DB_DRIVER/env; db_insert_id(), photo blob helpers)
+  session_store.php     DbSessionHandler over php_sessions (DB_SESSIONS=1 on Vercel)
   crops.php             Knowledge base, scoring, validation, build_advisory(), Kaggle ranking,
                         harvest date, create_notification()
   nav.php               Shared nav for logged-in pages

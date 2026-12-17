@@ -1,8 +1,6 @@
 # Deploying CropAdvisory on Vercel (via GitHub)
 
-> Status: **planned** — implemented in Phases 5 & 6 of
-> `docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md` (Tasks 18–24).
-> Until those tasks land, this file is the runbook/target, not a record of a live deployment.
+> Status: **code ready, deployment pending** — Phases 5 & 6 code (Tasks 18–23) is implemented; awaiting Vercel login/import and Supabase credentials to apply the migration, copy local data, set env vars and verify production.
 
 ## How it works
 

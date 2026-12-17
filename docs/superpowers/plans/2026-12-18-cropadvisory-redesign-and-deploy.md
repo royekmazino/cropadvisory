@@ -23,6 +23,7 @@
 | 5. `app.php` view + JS renderer | DONE | 6f5bc14 | Edge screenshots 1440/1024/768/390, empty/error/result |
 | 6. Motion + CSS cleanup | DONE | 05be169 | reveal + page-exit removed; tokens in place |
 | UI rebuild (ad-hoc, user request) | DONE | 2eaa033 | Rebuilt UI from scratch as "field companion": new `app.css`, self-hosted Zilla Slab + IBM Plex Sans/Mono, sidebar app shell, rewritten markup for landing/auth/app/records/detail/tracker/consult/diagnose/calendar/library/prices/farms/settings/notifications/admin; fixed `sw.js` (no HTML caching, v2 cache, `?v=4` assets) after stale-CSS bug; enum labels + fixed unstyled bar charts, nested cards, inline styles. Verified 1440/390 screenshots of all pages; smoke 24/24, http_check 14/14, page smoke 13/13. |
+| Supabase/Vercel code prep (Tasks 18-23) | PARTIAL | d3dd9f9 | Env-driven config + `db_driver()`/`db_insert_id()`/photo blob helpers, `DbSessionHandler` (`DB_SESSIONS=1`; verified 14/14 over HTTP on port 8001), `php_sessions` + `diagnosis_photos` tables (+ `database_deploy.sql` applied locally), `photo.php`, diagnose photo-in-DB flow + history fix, extended `http_check.py` (photo upload/owner-only/404), `vercel.json` (vercel-php@0.9.0) + `.vercelignore`, `supabase/migrations/20261218000001_cropadvisory_schema.sql`, `scripts/migrate_mysql_to_supabase.php`. Local pdo_pgsql enabled in PHP 8.3. Pending: Vercel login, Supabase credentials + apply migration + data copy, env vars, production verify. |
 | 7. `prepare_data.py` PHP output | TODO | | |
 | 8. Notices, enum labels, crop code | TODO | | |
 | 9. Diagnose/consult/tracker | TODO | | |
@@ -282,10 +283,10 @@ See `docs/DEPLOYMENT.md` for the runbook (env vars, hosted DB, verification, rol
 - `helpers.php`: set `date_default_timezone_set('Asia/Manila')`; before `session_start`: if `getenv('DB_SESSIONS') === '1'` register the DB handler (fallback to file sessions if DB null); session cookie options add `cookie_secure` when HTTPS is on (`$_SERVER['HTTPS']` non-empty and not `off`) and `cookie_samesite=Lax`.
 
 Steps:
-- [ ] Create `php_sessions` table in schema (Phase 5 Task 19 file or `database.sql` directly) and `tests/session_check.php` (CLI or HTTP: login via `tests/http_check.py` with `DB_SESSIONS=1` on a DB session server → session valid after multiple requests; row exists in `php_sessions`).
-- [ ] Implement config env fallback, `DbSessionHandler`, helpers changes.
-- [ ] Run local PHP server with `DB_SESSIONS=1` (Windows: `set DB_SESSIONS=1 && php -S ...`) and run `python tests/http_check.py` → PASS; confirm login persists.
-- [ ] Commit: `feat(deploy): env-based DB config and MySQL-backed sessions`.
+- [x] Create `php_sessions` table in schema (Phase 5 Task 19 file or `database.sql` directly) and `tests/session_check.php` (CLI or HTTP: login via `tests/http_check.py` with `DB_SESSIONS=1` on a DB session server → session valid after multiple requests; row exists in `php_sessions`).
+- [x] Implement config env fallback, `DbSessionHandler`, helpers changes.
+- [x] Run local PHP server with `DB_SESSIONS=1` (Windows: `set DB_SESSIONS=1 && php -S ...`) and run `python tests/http_check.py` → PASS; confirm login persists.
+- [x] Commit: `feat(deploy): env-based DB config and MySQL-backed sessions`.
 
 ### Task 19: Serverless-safe diagnosis uploads (no writable `uploads/` on Vercel)
 
@@ -298,17 +299,17 @@ Steps:
 - `diagnose.php` history: image `src="photo.php?id=<diag id>"` when a DB photo exists, else legacy `photo_path` file if present.
 
 Steps:
-- [ ] Add tables to `database.sql` and `database_deploy.sql`; apply `database_deploy.sql` to local DB (use `CREATE TABLE IF NOT EXISTS` so re-runs are safe).
-- [ ] Extend `tests/http_check.py`: multipart upload to `diagnose.php` → redirect; `GET photo.php?id=<id>` returns the uploaded bytes + `image/jpeg` (or png); other user gets 404.
-- [ ] Implement `diagnose.php` + `photo.php` changes; run test → PASS; commit `feat(deploy): store diagnosis photos in MySQL and serve via photo.php`.
+- [x] Add tables to `database.sql` and `database_deploy.sql`; apply `database_deploy.sql` to local DB (use `CREATE TABLE IF NOT EXISTS` so re-runs are safe).
+- [x] Extend `tests/http_check.py`: multipart upload to `diagnose.php` → redirect; `GET photo.php?id=<id>` returns the uploaded bytes + `image/jpeg` (or png); other user gets 404.
+- [x] Implement `diagnose.php` + `photo.php` changes; run test → PASS; commit `feat(deploy): store diagnosis photos in MySQL and serve via photo.php`.
 
 ### Task 20: Deploy to Vercel via GitHub integration
 
 **Files:** Create `vercel.json`, `.vercelignore`; Modify `README.md`, `docs/DEPLOYMENT.md`, `AGENTS.md`.
 
 Steps:
-- [ ] Add `.vercelignore` (exclude `tests/`, `docs/`, `*.md`, `*.sql`, `*.py`, `start-local.bat`, `.github/`, `includes/config.php`, `init*.md`, `uploads/*.jpg`, `data/Crop_recommendation.csv`; keep `assets/`, PHP files, `includes/`, `app.css`, `app.js`, `sw.js`, `data/crop_profiles.json` if needed).
-- [ ] Add `vercel.json`: use the `vercel-php` community runtime (pin the latest verified version; confirm exact config syntax against https://github.com/vercel-community/php at implementation time) so every top-level `*.php` runs as a PHP function and static assets (`app.css`, `app.js`, `sw.js`, `assets/**`) are served statically; set region `sin1`.
+- [x] Add `.vercelignore` (exclude `tests/`, `docs/`, `*.md`, `*.sql`, `*.py`, `start-local.bat`, `.github/`, `includes/config.php`, `init*.md`, `uploads/*.jpg`, `data/Crop_recommendation.csv`; keep `assets/`, PHP files, `includes/`, `app.css`, `app.js`, `sw.js`, `data/crop_profiles.json` if needed).
+- [x] Add `vercel.json`: use the `vercel-php` community runtime (pin the latest verified version; confirm exact config syntax against https://github.com/vercel-community/php at implementation time) so every top-level `*.php` runs as a PHP function and static assets (`app.css`, `app.js`, `sw.js`, `assets/**`) are served statically; set region `sin1`.
 - [ ] Push branch to GitHub (`royekmazino/cropadvisory`). **Database = Supabase project already connected to this repo** — schema/migrations live in `supabase/migrations/` (Phase 6, Task 21) and connection env vars are set per Task 24 and `docs/DEPLOYMENT.md`. (If Phase 6 is not finished yet when doing this task, deploy with the local/other MySQL only as a temporary placeholder and switch to Supabase in Task 24; do not treat MySQL as the final database.)
 - [ ] In Vercel dashboard: **Add New Project → Import Git Repository → `royekmazino/cropadvisory`**, framework preset "Other", production branch `main`. Add env vars per Task 18/24 (`DB_DRIVER`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSLMODE`, `DB_SESSIONS=1`). Deploy.
 - [ ] Follow the preview URL; verify with `BASE_URL=https://<deployment> python tests/http_check.py` plus manual checklist in `docs/DEPLOYMENT.md`: register → login persists across requests → advisory POST redirects to `?record=ID` → refresh creates no duplicate → records/detail scoped to user → diagnosis upload + `photo.php` display → CSV export → language switch keeps query → no PHP errors displayed. Confirm session cookie is `Secure` + `HttpOnly` + `SameSite=Lax`.
@@ -345,11 +346,11 @@ Steps:
 
 **Interfaces:** `db_driver(): string` (`'mysql'|'pgsql'`); `db_pdo(): ?PDO` works for both DSNs (Task 18 contract).
 
-- [ ] Check local PHP has `pdo_pgsql` (`php -m`); if missing, enable `extension=pgsql` + `extension=pdo_pgsql` in the PHP CLI `php.ini` and note it in `AGENTS.md`. Confirm the chosen Vercel PHP runtime also ships `pdo_pgsql` (verify at implementation time; if not, adjust runtime/extension config before proceeding).
-- [ ] `includes/db.php`: driver-aware DSN; `pgsql` uses `ATTR_EMULATE_PREPARES => true` (works with Supabase transaction pooler port 6543) and runs `SET TIME ZONE 'Asia/Manila'`; `mysql` keeps existing native prepares. Keep graceful `null` return and error logging.
-- [ ] `records.php`: make search case-insensitive and portable — `LOWER(a.farmer_name) LIKE LOWER(?) OR LOWER(c.name) LIKE LOWER(?)` (escaped wildcards per Task 15).
-- [ ] Verify `lastInsertId()` under `pdo_pgsql`; where it is unreliable, change the insert to `INSERT … RETURNING id` and fetch the id (`register.php`, `app.php` advisory insert, `diagnose.php` diagnosis insert, `farms.php`, `tracker.php`, `consult.php`).
-- [ ] Audit remaining queries for MySQL-only syntax (`ON DUPLICATE KEY`, `? = ''` untyped parameters, `LIMIT ?`) and fix; test with local MySQL unchanged.
+- [x] Check local PHP has `pdo_pgsql` (`php -m`); if missing, enable `extension=pgsql` + `extension=pdo_pgsql` in the PHP CLI `php.ini` and note it in `AGENTS.md`. Confirm the chosen Vercel PHP runtime also ships `pdo_pgsql` (verify at implementation time; if not, adjust runtime/extension config before proceeding).
+- [x] `includes/db.php`: driver-aware DSN; `pgsql` uses `ATTR_EMULATE_PREPARES => true` (works with Supabase transaction pooler port 6543) and runs `SET TIME ZONE 'Asia/Manila'`; `mysql` keeps existing native prepares. Keep graceful `null` return and error logging.
+- [x] `records.php`: make search case-insensitive and portable — `LOWER(a.farmer_name) LIKE LOWER(?) OR LOWER(c.name) LIKE LOWER(?)` (escaped wildcards per Task 15).
+- [x] Verify `lastInsertId()` under `pdo_pgsql`; where it is unreliable, change the insert to `INSERT … RETURNING id` and fetch the id (`register.php`, `app.php` advisory insert, `diagnose.php` diagnosis insert, `farms.php`, `tracker.php`, `consult.php`).
+- [x] Audit remaining queries for MySQL-only syntax (`ON DUPLICATE KEY`, `? = ''` untyped parameters, `LIMIT ?`) and fix; test with local MySQL unchanged.
 - [ ] Run `tests/http_check.py` against local PHP with MySQL (default env) → PASS (regression). Then run with Supabase env (`DB_DRIVER=pgsql`, pooler host/port/user/pass, `DB_SSLMODE=require`, credentials supplied via shell env only, never committed) against a seeded Supabase database → PASS.
 - [ ] Commit: `feat(db): PostgreSQL/Supabase-compatible PDO config and portable queries`.
 
