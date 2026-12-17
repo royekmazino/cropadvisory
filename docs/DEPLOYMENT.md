@@ -1,7 +1,7 @@
 # Deploying CropAdvisory on Vercel (via GitHub)
 
-> Status: **planned** — implemented in Phase 5 of
-> `docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md` (Tasks 18–20).
+> Status: **planned** — implemented in Phases 5 & 6 of
+> `docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md` (Tasks 18–24).
 > Until those tasks land, this file is the runbook/target, not a record of a live deployment.
 
 ## How it works
@@ -9,8 +9,11 @@
 - Vercel does not run PHP natively; the app uses the community **`vercel-php`** runtime
   (https://github.com/vercel-community/php) to run the top-level `*.php` pages as serverless
   PHP functions. Static files (`app.css`, `app.js`, `sw.js`, `assets/**`) are served directly.
-- Vercel has no built-in MySQL; the app uses a hosted MySQL/MariaDB-compatible database
-  (for example TiDB Cloud Serverless or Aiven MySQL — pick whichever free tier is current).
+- **Database: Supabase (PostgreSQL).** The Supabase project is already connected to the
+  `royekmazino/cropadvisory` GitHub repo. PostgreSQL schema + seeds live in `supabase/migrations/`
+  (Task 21) and are applied through the connected Supabase project / SQL editor / Supabase CLI.
+  The current local MySQL database (`cropadvisory_db`) is the one-time source for
+  `scripts/migrate_mysql_to_supabase.php` (Task 23); it stays as a local dev fallback only.
 - The Python preview (`app.py`) is **not** deployed; it is a local dev/demo server only.
 - Deployment is wired through Vercel's **GitHub integration** on
   `royekmazino/cropadvisory`: every push to `main` deploys production, PRs get preview URLs.
@@ -21,19 +24,25 @@
 |---|---|
 | No writable/persistent filesystem | Diagnosis photos stored in MySQL table `diagnosis_photos` and served by `photo.php?id=<diagnosis_id>` (owner/staff check). Local `uploads/` writes only when not on Vercel. |
 | PHP file sessions are per-instance | `DB_SESSIONS=1` registers `DbSessionHandler` over table `php_sessions` (required in production). |
-| No git-ignored `includes/config.php` on Vercel | `includes/config.example.php` reads env vars `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` with local XAMPP defaults. |
-| Server timezone is UTC | `date_default_timezone_set('Asia/Manila')` in `includes/helpers.php`. |
+| No git-ignored `includes/config.php` on Vercel | `includes/config.example.php` reads env vars `DB_DRIVER`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSLMODE` with local XAMPP defaults. |
+| PHP on Vercel needs `pdo_pgsql` for Supabase | Verified in Task 22; runtime/extension config adjusted there if the chosen PHP runtime lacks it. |
+| Supabase pooler + prepared statements | `pgsql` DSN uses `ATTR_EMULATE_PREPARES => true` so transaction pooler (port 6543) works; session pooler/direct (5432) also supported. |
+| Server timezone is UTC | `date_default_timezone_set('Asia/Manila')` + `SET TIME ZONE 'Asia/Manila'` on Postgres connections. |
 | HTTPS only | Session cookie gets `Secure` when the request is HTTPS (already `HttpOnly` + `SameSite=Lax`). |
-| TLS-only hosted DB (some providers) | Follow provider docs (CA bundle / PDO SSL attribute) and document the exact settings here once chosen. |
+| Supabase TLS | `DB_SSLMODE=require` on the pgsql DSN. |
+| MySQL-only SQL / semantics | Portable queries (Task 22): `LOWER(...) LIKE LOWER(?)` search, `RETURNING id` where `lastInsertId()` is unreliable, `is_read` stays `SMALLINT` 0/1. |
 
 ## One-time setup checklist
 
-1. **Database**
-   - Create a hosted MySQL/MariaDB database and user.
-   - Import `database.sql` (fresh install: full schema + seeds including `php_sessions` and
-     `diagnosis_photos` once Phase 5 lands) and optionally `data/kaggle_profiles.sql`.
-   - For an older existing database, run `database_deploy.sql` once (idempotent `CREATE TABLE IF NOT EXISTS`).
-   - Confirm remote connections work from Vercel (allow Vercel / `0.0.0.0/0` as provider requires; TLS as needed).
+1. **Database — Supabase PostgreSQL (repo already connected)**
+   - Apply `supabase/migrations/20261218000001_cropadvisory_schema.sql` (PostgreSQL tables incl.
+     `php_sessions`, `diagnosis_photos`, seeds) to the Supabase project via SQL editor or Supabase CLI.
+   - Get connection details from Supabase → Project Settings → Database: pooler host
+     (`aws-0-<region>.pooler.supabase.com`), port `6543` (transaction pooler) or `5432` (session),
+     database `postgres`, user `postgres.<project-ref>`, password.
+   - Copy the existing local MySQL data once (Task 23):
+     `php scripts/migrate_mysql_to_supabase.php --with-files` with Supabase env vars set; re-run to
+     confirm idempotency (counts match, second run adds 0 rows).
 2. **Vercel project**
    - Dashboard → Add New → Project → Import `royekmazino/cropadvisory`.
    - Framework preset: Other; root directory: default; production branch: `main`; region: `sin1` (set in `vercel.json`).
@@ -41,13 +50,14 @@
 
      | Name | Value | Required |
      |---|---|---|
-     | `DB_HOST` | hosted DB hostname | yes |
-     | `DB_PORT` | e.g. `3306` or `4000` | yes |
-     | `DB_NAME` | database name | yes |
-     | `DB_USER` | database user | yes |
-     | `DB_PASS` | database password | yes |
+     | `DB_DRIVER` | `pgsql` | yes |
+     | `DB_HOST` | Supabase pooler host (`aws-0-<region>.pooler.supabase.com`) | yes |
+     | `DB_PORT` | `6543` (transaction pooler) or `5432` (session pooler) | yes |
+     | `DB_NAME` | `postgres` | yes |
+     | `DB_USER` | `postgres.<project-ref>` | yes |
+     | `DB_PASS` | Supabase database password | yes |
+     | `DB_SSLMODE` | `require` | yes |
      | `DB_SESSIONS` | `1` | yes in production |
-     | `DB_SSL` | `1` if provider requires TLS | provider-dependent |
 
 3. **Build config committed in repo**
    - `vercel.json`: `vercel-php` runtime for `*.php` (pin the latest verified version; check the
@@ -81,10 +91,13 @@ Manual checklist:
 - **Rollback:** Vercel dashboard → Project → Deployments → choose previous deployment → Promote to Production.
 - **PHP function errors:** Vercel → Deployment → Functions logs; check `vercel-php` version and
   that every PHP route is matched by the runtime config.
-- **Login loops / session not sticking:** confirm `DB_SESSIONS=1`, `php_sessions` exists and is
-  writable by the DB user, and the DB host allows connections from Vercel.
+- **Login loops / session not sticking:** confirm `DB_DRIVER=pgsql`, `DB_SESSIONS=1`, `php_sessions`
+  exists in Supabase and the connection works.
 - **DB connection failure:** pages degrade gracefully (db_pdo() returns null, generic notice);
-  re-check env vars and provider TLS requirements.
+  re-check Supabase env vars, `DB_SSLMODE=require`, pooler host/port, and that `pdo_pgsql` is loaded
+  in the PHP runtime.
+- **Duplicate/sequence errors after migration:** re-run the sequence reset in
+  `scripts/migrate_mysql_to_supabase.php` (Task 23).
 - **Photo upload fails:** confirm `diagnosis_photos` exists and `photo.php` is deployed.
 
 ## Production URL

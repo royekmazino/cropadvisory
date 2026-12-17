@@ -6,7 +6,8 @@ Read this first. It lets any new session pick up the work without re-reading the
 
 - **Repo:** https://github.com/royekmazino/cropadvisory (private, `main`, commit `eb802c1` baseline)
 - **Active plan:** [`docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md`](docs/superpowers/plans/2026-12-18-cropadvisory-redesign-and-deploy.md) — tick its checkboxes and update its Progress Log as you finish tasks.
-- **Deployment runbook:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (Vercel via GitHub + hosted MySQL — Phase 5).
+- **Deployment runbook:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (Vercel via GitHub + **Supabase PostgreSQL** — Phases 5 & 6).
+- **Database:** Production = **Supabase PostgreSQL** (the Supabase project is already connected to the `cropadvisory` repo). Current local MySQL (`cropadvisory_db`) is the one-time migration source and local dev fallback. PostgreSQL schema lives in `supabase/migrations/` (Task 21); data copy script `scripts/migrate_mysql_to_supabase.php` (Task 23).
 - **Current phase:** Plan created; no implementation task started yet. Next task: **Task 1** (test harness + repo hygiene).
 
 ## What this project is
@@ -68,8 +69,8 @@ docs/superpowers/plans/    Implementation plans (progress tracking)
 - Keep routes, form field names, DB tables/columns, scoring weights.
 - Design system (approved direction): calmed green/harvest-gold — paper `#F6F8F3`, green `#14532D` / `#15803D`, gold `#A16207` only for top-pick/emphasis, flat white surfaces, 1px `#DCE8DA` borders, radii 14/10/pill, self-hosted Inter + Poppins.
 - `app.php` is being replaced wholesale: task-first two-pane workspace, 8-crop ranking shown, PRG (`app.php?record=ID`), error summary + inline errors, no vanity stats/marketing sections on the working page.
-- Security invariants: `h()` all output, CSRF on all POSTs, prepared statements, owner-scoped queries (`user_id`), never commit `includes/config.php`.
-- Deployment target: **Vercel via GitHub integration** + hosted MySQL (see plan Phase 5 and `docs/DEPLOYMENT.md`). Serverless constraints: read-only FS (photos → DB + `photo.php`), sessions → MySQL (`php_sessions`, `DB_SESSIONS=1`), DB config via env vars.
+- Security invariants: `h()` all output, CSRF on all POSTs, prepared statements, owner-scoped queries (`user_id`), never commit `includes/config.php`, never commit Supabase/DB credentials or keys.
+- Deployment target: **Vercel via GitHub integration** + **Supabase PostgreSQL** (see plan Phases 5 & 6 and `docs/DEPLOYMENT.md`). Serverless constraints: read-only FS (photos → DB + `photo.php`), sessions → DB (`php_sessions`, `DB_SESSIONS=1`), DB config via env vars (`DB_DRIVER=pgsql`, `DB_HOST`, `DB_PORT`, `DB_NAME=postgres`, `DB_USER`, `DB_PASS`, `DB_SSLMODE=require`). Queries must stay portable between local MySQL and Supabase PostgreSQL (`LOWER(...) LIKE LOWER(?)`, no MySQL-only syntax).
 
 ## Known defects the plan fixes (summary; details in plan)
 
