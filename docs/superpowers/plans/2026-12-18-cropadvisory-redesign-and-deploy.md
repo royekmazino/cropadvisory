@@ -1,0 +1,324 @@
+# CropAdvisory Redesign, Hardening & Vercel Deployment — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. After each task: tick its boxes here, update the Progress Log below, update `AGENTS.md` status, and commit.
+
+**Goal:** Rebuild `app.php` as a task-first advisory workspace, fix the project's UI/accessibility/data-correctness/security defects, then deploy the PHP app publicly on Vercel via GitHub.
+
+**Architecture:** Keep PHP 8 + PDO/MySQL, `app.py` stdlib preview, and vanilla CSS/JS. Add small shared helpers to `includes/helpers.php` (labels, flash messages, date check, field-level validation errors, CSV guard), a rewritten shared nav, a rewritten `app.php` using Post/Redirect/Get with `?record=ID`, and a simplified token-based stylesheet. Other pages adopt the same shell/design in Phase 3. Phase 5 makes the app serverless-compatible (env-based DB config, DB-backed sessions, DB-stored diagnosis photos) and deploys through Vercel's GitHub integration.
+
+**Tech Stack:** PHP 8.3, MySQL/MariaDB, vanilla JS/CSS, Python 3 stdlib (tests + preview), Vercel (community `vercel-php` runtime) + hosted MySQL.
+
+**Spec:** this file + `AGENTS.md`. Audit findings are summarized in `AGENTS.md`; design direction is locked in Global Constraints.
+
+---
+
+## Progress Log
+
+| Task | Status | Commit | Notes |
+|---|---|---|---|
+| 1. Test harness + repo hygiene | TODO | | |
+| 2. Shared helpers | TODO | | |
+| 3. Nav shell + skip link + lang links | TODO | | |
+| 4. `app.php` controller (PRG) | TODO | | |
+| 5. `app.php` view + JS renderer | TODO | | |
+| 6. Motion + CSS cleanup | TODO | | |
+| 7. `prepare_data.py` PHP output | TODO | | |
+| 8. Notices, enum labels, crop code | TODO | | |
+| 9. Diagnose/consult/tracker | TODO | | |
+| 10. Python preview fixes | TODO | | |
+| 11. Landing/login/register | TODO | | |
+| 12. Remaining pages UI/a11y | TODO | | |
+| 13. Calendar/library/prices | TODO | | |
+| 14. Assets & performance | TODO | | |
+| 15. Hardening fixes | TODO | | |
+| 16. Docs sync | TODO | | |
+| 17. Local verification | TODO | | |
+| 18. Vercel config + DB sessions | TODO | | |
+| 19. Serverless-safe uploads | TODO | | |
+| 20. Deploy via GitHub + verify | TODO | | |
+
+## Global Constraints
+
+- No new runtime dependencies; Python stays stdlib-only; no build step; no CSS framework.
+- Keep existing routes, form field names (`farmer_name, crop, stage, soil, season, water, problem, area_ha, farm_id, province, city, barangay, Nitrogen, phosphorus, potassium, temperature, humidity, ph, rainfall`), table/column names, and scoring weights (soil 0.35 / season 0.35 / water 0.30; stage NPK factors).
+- Visual identity: calmed green/harvest-gold — paper `#F6F8F3`, green primary `#14532D` / `#15803D`, gold `#A16207` only for top-pick/emphasis, flat white surfaces, 1px `#DCE8DA` borders, radius scale 14 (cards) / 10 (inputs) / pill (buttons, badges), self-hosted Inter + Poppins (no new fonts).
+- Every output escaped via `h()`; every POST verifies CSRF; all queries prepared. No `innerHTML` with unescaped server text in JS.
+- All pages work at 390/768/1024/1440, keyboard-operable, visible focus, `prefers-reduced-motion` respected.
+- `includes/config.php` is git-ignored and never committed. No secrets in any markdown or code.
+- Commit after every task. Branch: `feat/app-redesign` off `main`; docs/plan commits may go to `main`.
+
+## Review Focus
+
+1. Forged/foreign `app.php?record=<id>` (other user's or non-numeric id) → "Record not found", no data leak.
+2. DB unreachable (`db_pdo() === null`) on POST → advisory still renders on the same response, no redirect loop, no fatal.
+3. Failed save after computing advisory → error shown, result still visible, no record counted as saved.
+4. Refresh/double-submit after success → no duplicate advisory record or notification.
+5. Long/special-char input (100-char name, `<script>`, 500-char notes, `low_yield`) → escaped, readable label, layout intact.
+6. Serverless: session survives across separate Vercel function invocations; upload works without a writable `uploads/` directory.
+
+## Local Environment (this PC)
+
+- MariaDB 11.4 portable: `C:\Users\maria\mariadb-11.4.4-winx64\bin\mysqld.exe --defaults-file="C:\Users\maria\mariadb-data\my.ini" --console` (port 3306).
+- PHP server: `php -S 127.0.0.1:8000 -t C:\Users\maria\Downloads\CROPADVISORY-master` (PHP 8.3, extensions `gd`, `mbstring`, `pdo_mysql` present).
+- `start-local.bat` does both. Demo accounts in local DB: `demo/demo1234` (farmer), `tech/tech1234` (technician), `admin/admin1234` (admin).
+- Local DB `cropadvisory_db` already imported (`database.sql` + `data/kaggle_profiles.sql`).
+- Verification tools: `php -l`, `php tests/php_smoke.php`, `python evaluation.py`, `python evaluation_kaggle.py`, `python tests/http_check.py` (`BASE_URL` env, default `http://127.0.0.1:8000`), Edge headless at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. Headless Edge clamps window width to 492px CSS; emulate 390 CSS px with `--force-device-scale-factor=2 --window-size=780,x`.
+- Screenshots go to `C:\Users\maria\AppData\Local\Temp\opencode\` — never commit them.
+
+---
+
+## Phase 0 — Safety net
+
+### Task 1: Test harness + repo hygiene
+
+**Files:**
+- Create: `tests/php_smoke.php`, `.gitattributes`
+- Modify: `.gitignore`
+- Untrack (keep on disk): `uploads/77bb55b9cc4478dbb51b.jpg`, `uploads/fbcc992f5b195a1ef556.jpg`
+
+**Interfaces:** none.
+
+- [ ] Write `tests/php_smoke.php` (CLI): require `includes/crops.php`; assert `rank_crops('clay','wet','high')[0]['code'] === 'rice'` and score `100.0`; `build_advisory(['crop'=>'rice','stage'=>'vegetative','soil'=>'clay','season'=>'wet','water'=>'high','problem'=>'none','area_ha'=>1.0])['fertilizer'] === ['N'=>48.0,'P'=>0.0,'K'=>18.0]`; `count(ranking) === 8`; `validate_advisory_input([... 'area_ha'=>'0'])['ok'] === false`; `kaggle_rank_crops(<rice centroid>)[0]['label'] === 'rice'`. Print `PASS n/n` or the failures; exit 1 on failure.
+- [ ] Run `php tests/php_smoke.php` → passes on current code (baseline).
+- [ ] Create `.gitattributes` (`* text=auto eol=lf`, `*.jpg binary`, `*.png binary`, `*.woff2 binary`); add `uploads/*.jpg` to `.gitignore`; `git rm --cached uploads/*.jpg`.
+- [ ] Commit: `test: add PHP smoke harness and LF attributes`.
+
+### Task 2: Shared helpers
+
+**Files:** Modify `includes/helpers.php`, `includes/crops.php`, `tests/php_smoke.php`.
+
+**Interfaces (produces):**
+- `enum_label(string $group, string $value): string` — groups `stage, soil, season, water, problem, status, role, activity`; e.g. `enum_label('problem','low_yield') === 'Low yield'`, `enum_label('stage','vegetative') === 'Vegetative (leaf growth)'`; unknown → `ucfirst(str_replace('_',' ',$value))`.
+- `set_flash(string $type, string $message): void` (`ok|error`) and `pull_flashes(): array` returning `list<array{type:string,message:string}>` then clearing.
+- `valid_date(string $value): bool` — strict `Y-m-d` via `DateTimeImmutable::createFromFormat('!Y-m-d',$value)` + empty `getLastErrors()`.
+- `csv_safe($value): string` — prefix `'` when string starts with `= + - @ \t \r`.
+- `validate_advisory_input(array $in): array` keeps `ok/errors/data` and adds `field_errors: array<string, list<string>>` keyed by input name; `validate_kaggle_input` likewise keyed by feature name.
+
+Steps:
+- [ ] Add failing asserts to `tests/php_smoke.php` for each helper plus `field_errors['area_ha']` when area is `0`; run → fails (undefined function / missing key).
+- [ ] Implement in `includes/helpers.php`, and the `field_errors` additions inside `validate_advisory_input()` / `validate_kaggle_input()` in `includes/crops.php`.
+- [ ] Run `php tests/php_smoke.php` → PASS.
+- [ ] Commit: `feat: add shared label, flash, date, csv and field-error helpers`.
+
+---
+
+## Phase 1 — `app.php` full redesign
+
+### Task 3: Shared nav shell, skip link, language-preserving links, html lang
+
+**Files:** Modify `includes/nav.php`, all page templates (`app.php, records.php, detail.php, farms.php, tracker.php, notifications.php, consult.php, diagnose.php, calendar.php, library.php, prices.php, settings.php, admin.php, login.php, register.php, index.php`) to use `<html lang="<?= h(current_lang()) ?>">` and `<main id="main" …>`; Modify `app.css`, `app.js`.
+
+**Interfaces (DOM contract):** `.site-nav`, `#nav-toggle[aria-expanded][aria-controls="nav-menu"]`, `<details class="nav-more"><summary>More</summary>…`, active link `aria-current="page"`, `<a class="skip-link" href="#main">Skip to content</a>`.
+
+- [ ] Rewrite `nav.php`: brand left; primary links Get Advisory, Saved Advisories, Growth Tracker; `<details class="nav-more">` holding Prices, Consultation, Diagnose Crop, Calendar, Library, Notifications (unread badge), Farms, Settings, Admin (role-gated), Logout; language switch EN/TL/CEB built from current `REQUEST_URI` with only the `lang` param replaced (preserves `id`, `q`, `record`).
+- [ ] `app.js`: `#nav-toggle` toggles `hidden` on `#nav-menu` + `aria-expanded`; Escape closes; `details.nav-more` closes on outside click/Escape.
+- [ ] `app.css`: `.skip-link` (visually hidden until focused, visible focus ring), `:focus-visible` outline using `--focus-ring`, mobile nav panel.
+- [ ] Verify: `GET /detail.php?id=5&lang=en` keeps `id`; `GET /records.php?q=x&lang=tl` keeps `q`; focused skip link visible on Tab.
+- [ ] Commit: `feat(nav): single-row nav, mobile menu, skip link, query-safe lang switch`.
+
+### Task 4: `app.php` controller — PRG, owned record view, session Kaggle result, field errors
+
+**Files:** Modify `app.php`; Create `tests/http_check.py` (stdlib `urllib` + cookie jar; `BASE_URL` env, default `http://127.0.0.1:8000`; logs in `demo/demo1234`).
+
+**Interfaces:**
+- POST success → save record with **core** advisory score/top (`$result['chosen_score']`, `$result['ranking'][0]['name']`), create reminders, `$_SESSION['kaggle_by_record'][$id] = $kaggleRanking`, `set_flash('ok', "Saved as advisory record #$id.")`, `header("Location: app.php?record=$id#results"); exit;`.
+- Validation/CSRF error → 200 re-render with `$errors`, `$fieldErrors`, `$values`, `$kaggleValues`.
+- DB null or insert failure → render `$result` inline (no redirect); optionally flash error.
+- GET `?record=N` → `SELECT a.*, c.code AS crop_code, c.name AS crop_name FROM advisory_records a JOIN crops c ON c.id = a.crop_id WHERE a.id = ? AND a.user_id = ?`; missing → notice "Record not found" (link to records); found → rebuild `$result = build_advisory([... 'crop'=>$row['crop_code'] ...])`, `$savedId = $id`, pop `$_SESSION['kaggle_by_record'][$id]`.
+- Remove global stats query and hard-coded stat cards from `app.php`.
+
+Steps:
+- [ ] Extend `tests/http_check.py`: valid POST → 302 to `app.php?record=<id>`; following redirect contains `id="results"` and 8 `.rank-row` elements; a second GET does not change `COUNT(*) FROM advisory_records`; invalid `area_ha=0` POST → 200 with `.error-summary[role=alert]` linking `#area_ha`; a second user opening the first user's record sees "Record not found". Run → fails.
+- [ ] Implement controller changes in `app.php`.
+- [ ] Run `python tests/http_check.py` and `php tests/php_smoke.php` → PASS.
+- [ ] Commit: `fix(app): PRG flow, owned record view, session kaggle result, field errors`.
+
+### Task 5: `app.php` view + `app.js` result renderer — task-first workspace
+
+**Files:** Modify `app.php`, `app.js`, `demo.html`, `app.css`.
+
+**Interfaces (markup):** `#results[tabindex="-1"]`, `.result-empty`, `.top-pick` (name, `.score-badge`, rating), `.kpi-row` (N/P/K kg, area, stage), `.rank-list` with 8 `.rank-row` (`.rank-name`, `.rank-track > .rank-fill`, `.rank-score`, `.rank-rating`), `.advice-list`, `.result-actions` (Print, View record, New advisory), `.error-summary[role="alert"][tabindex="-1"]`, `.field-error`.
+
+- [ ] Left column: card "Crop & farm" (farmer name, crop, stage, area, soil, season, water, problem) in a 2-col grid + saved-farm `<select id="farm_id">`; `<details>` Farm location (province/city/barangay); `<details>` Soil-test data — 22-crop match (7 inputs + weather row + presets + hint); sticky submit button "Get my advisory"; error summary at top linking each invalid field; inline `.field-error` with `aria-invalid` and `aria-describedby`.
+- [ ] Right column (`aria-live="polite"`): composed empty state ("Fill in Crop & farm to see your ranking"); result card with top pick, rating, KPI row, 8-crop ranking bars (score text + rating text, not color alone), advisory `<details>` sections, pests/diseases/tips, print + view record actions. On load with `#results`, scroll into view and move focus to `#results`; on mobile results render above the form when present.
+- [ ] Remove from `app.php`: stats-grid, "How CropAdvisory works", photo card, FAQ, supported-crops grid (moved to landing in Task 11). Keep all form field names, CSRF field, and server messages.
+- [ ] `app.js` `renderResult` emits the same markup (escaped) including ranking bars.
+- [ ] Verify with Edge headless at 1440 / 1024 / 768 / 390 CSS px: empty, validation-error, result; keyboard tab order; print preview hides nav/form.
+- [ ] Commit: `feat(app): new task-first advisory workspace with 8-crop ranking results`.
+
+### Task 6: Motion and CSS cleanup
+
+**Files:** Modify `app.css`, `app.js`.
+
+- [ ] Remove `.reveal`/IntersectionObserver block and the 280 ms link `page-exit` delay in `app.js`; remove `body{animation:pageIn}`, `.card{animation:fadeUp}`, hero stagger rules; keep bar-grow + hover/press feedback, all disabled under `prefers-reduced-motion`.
+- [ ] Define tokens in `:root` (colors, radii 14/10/pill, spacing scale, `--focus-ring`); replace raw default-blue links with one green underline style; remove duplicate `.kv div` rule (`app.css` lines ~253-257).
+- [ ] Commit: `refactor(css): calm design tokens, remove scroll-reveal and page-exit delays`.
+
+---
+
+## Phase 2 — Core correctness
+
+### Task 7: Fix `prepare_data.py` PHP output
+
+**Files:** Modify `prepare_data.py`; regenerate `includes/kaggle_profiles.php` (and other generated files if formatting changed).
+
+- [ ] Change PHP line generation to associative means: `'mean' => ['Nitrogen' => v, 'phosphorus' => v, 'potassium' => v, 'temperature' => v, 'humidity' => v, 'ph' => v, 'rainfall' => v]` in that order.
+- [ ] Run `python prepare_data.py`; commit regenerated files; run again and confirm `git diff --exit-code` (idempotent); run `php tests/php_smoke.php` (kaggle rank still works).
+- [ ] Commit: `fix(data): generate associative PHP profile means`.
+
+### Task 8: Error/success notice types, readable enums, robust crop/status display
+
+**Files:** Modify `records.php`, `detail.php`, `notifications.php`.
+
+- [ ] `records.php`: delete → `set_flash('ok'|'error', …)` + redirect to `records.php` preserving `q`/`city`; render flashes as typed `.ok`/`.error`.
+- [ ] `detail.php`: update → PRG to `detail.php?id=N`; select `c.code AS crop_code` in the record query and pass it to `build_advisory`; render `enum_label('problem', …)`, stage/soil/season labels; status badge classes `.badge-ok` (Done) / `.badge-warn` (For monitoring).
+- [ ] `notifications.php`: errors in `.error`, successes in `.ok`.
+- [ ] Extend `tests/http_check.py`: detail page shows "Low yield" not `low_yield`; invalid CSRF on records shows `.error`.
+- [ ] Commit: `fix: typed notices, PRG on records/detail, readable enum labels`.
+
+### Task 9: Diagnose, consult, tracker flow fixes
+
+**Files:** Modify `diagnose.php`, `consult.php`, `tracker.php`.
+
+- [ ] `diagnose.php`: POST success → `set_flash('ok', 'Diagnosis saved #…')` + redirect to `diagnose.php`; history loads on GET (always, so new row appears after redirect).
+- [ ] `consult.php`: message becomes `<textarea maxlength="2000">`; staff reply selects the farmer's `user_id` and calls `create_notification($pdo, $farmerId, 'Technician replied to: ' . mb_substr($topic,0,80), mb_substr($reply,0,500), date('Y-m-d'))`; `preferred_date` validated with `valid_date()`.
+- [ ] `tracker.php`: `log_date` / `expected_harvest` validated with `valid_date()`.
+- [ ] Extend `tests/http_check.py` for diagnose POST→302 and consult reply creating a notification; commit `fix: redirect after diagnosis, notify on consult reply, strict date checks`.
+
+### Task 10: Python preview fixes
+
+**Files:** Modify `app.py`.
+
+- [ ] Add `/sw.js` to `STATIC_FILES`; validate `/api/kaggle` and `/api/ml` inputs against PHP ranges (N/P/K 0–500, temperature −10–60, humidity 0–100, ph 0–14, rainfall 0–2000) returning 400 JSON errors; use `with open(...)` for CSV reads; keep `/api/recommend` behavior contract (documented clamp) but return `errors` list when inputs were adjusted.
+- [ ] Run `python evaluation.py` (3/6 top-1, 6/6 top-3) and `python evaluation_kaggle.py` (86.6%); commit `fix(preview): serve sw.js and validate API inputs`.
+
+---
+
+## Phase 3 — Remaining pages & assets
+
+### Task 11: Landing, login, register
+
+**Files:** Modify `index.php`, `login.php`, `register.php`, `app.css`; Create `assets/favicon.svg`.
+
+- [ ] `index.php`: keep hero photo; add public "How it works" (`id="how"`) with the 3-step cards, feature strip (8-crop ranking, 22-crop soil match, reminders/tracker), photo credits in one footer line (no per-photo captions), language switcher, footer; fix "See How It Works" to `#how`; add `<link rel="icon" href="assets/favicon.svg">`, `<meta name="description">`, `<meta name="theme-color" content="#14532D">`.
+- [ ] `login.php`/`register.php`: same header/nav pattern, language switcher, `autocomplete` attributes.
+- [ ] Verify screenshots at 1440 / 390; commit `feat(landing): public how-it-works, lang switch, favicon and meta`.
+
+### Task 12: Remaining authenticated pages
+
+**Files:** Modify `records.php`, `detail.php`, `tracker.php`, `notifications.php`, `consult.php`, `diagnose.php`, `farms.php`, `settings.php`, `admin.php`.
+
+- [ ] Apply design system: consistent cards/tables/buttons, `scope="col"` + `<caption class="sr-only">` on tables, chart headings + text values, `aria-label` on icon-only delete buttons (`tracker.php`), `inputmode`/`autocomplete`, HTML min/max matching server ranges, `<textarea>` for long text, composed empty states with a next action, semantic status badge variants, consistent link style.
+- [ ] Commit per 2-3 pages: `feat(ui): align <pages> with new shell and design tokens`.
+
+### Task 13: Calendar, library, prices content fixes
+
+**Files:** Modify `calendar.php`, `library.php`, `prices.php`.
+
+- [ ] Calendar: month labels `Jan…Dec`, `<caption>`, current-month cell marked via class (not inline outline), legend.
+- [ ] Library: read `data/crop_profiles.json` and show `mean (min–max)` per feature with fallback to means; heading "Average conditions (range in brackets)".
+- [ ] Prices: show delta `+3.4% ▲` / `−2.1% ▼` with text not color alone; format date `M j`; `aria-label`s.
+- [ ] Commit: `feat(ui): calendar labels, library ranges, price trend`.
+
+### Task 14: Assets & performance
+
+**Files:** Modify `app.css` (remove `@import`), all page `<head>` (add `<link rel="stylesheet" href="assets/fonts/fonts.css">`), `assets/*.jpg`, `app.php`/`index.php`/`demo.html` image tags.
+
+- [ ] Resize/compress hero/header/photo JPGs (~1600/1400/900 px wide, q80) with a one-off script (originals stay in git history); add `width`/`height` + `decoding="async"` on `<img>`.
+- [ ] Commit: `perf: self-hosted font link, compressed hero images, image dimensions`.
+
+---
+
+## Phase 4 — Hardening, docs, local verification
+
+### Task 15: Security/robustness fixes
+
+**Files:** Modify `sw.js`, `uploads/.htaccess`, `export.php`, `records.php`, `database.sql`, `app.js`.
+
+- [ ] `sw.js`: bump cache to `cropadvisory-v2`; cache only static assets (`/assets/`, `app.css`, `app.js`); never cache `mode === 'navigate'` or `.php` responses; navigation is network-only (optional offline fallback page only if static).
+- [ ] `uploads/.htaccess`: replace invalid `php_admin_engine off` with `<IfModule mod_php.c> php_flag engine off </IfModule>` + existing deny + `Options -ExecCGI -Indexes`.
+- [ ] `export.php`: wrap each CSV cell with `csv_safe()`; `records.php`: escape LIKE wildcards with `addcslashes($q, '%_\\')`.
+- [ ] `database.sql`: guard sample advisory with `WHERE NOT EXISTS (SELECT 1 FROM advisory_records WHERE farmer_name = 'Sample Farmer')`; seed `market_prices` only when the table is empty.
+- [ ] `app.js` weather: verify `w.current && Number.isFinite(w.current.temperature_2m)` before filling; show failure text on malformed responses.
+- [ ] Commit: `fix: stop caching private pages, harden uploads/export/search, idempotent seeds`.
+
+### Task 16: Docs sync
+
+**Files:** Modify `README.md`, `docs/TECHNICAL_REPORT.md`, `AGENTS.md`.
+
+- [ ] README: replace stale "no accounts/no uploads" security bullet; list current features/accounts/upload limits; add Deploy link to `docs/DEPLOYMENT.md`; update structure.
+- [ ] Report: update §4/§9 to match implemented features; add §7 rows for new tests; keep peer review + W3C validation as student TODOs.
+- [ ] Commit: `docs: sync README and technical report with implementation`.
+
+### Task 17: Local verification
+
+- [ ] `php -l` every PHP file (0 errors); `php tests/php_smoke.php` PASS; `python evaluation.py` (50%/100%); `python evaluation_kaggle.py` (86.6%); `python tests/http_check.py` PASS against local PHP+MariaDB.
+- [ ] Edge headless screenshots (1440 / 1024 / 768 / 390 CSS px) of landing, app empty/error/result, records, detail, calendar, prices, tracker; inspect for clipping/overflow; keyboard pass; print preview.
+- [ ] Commit: `test: local verification pass`.
+
+---
+
+## Phase 5 — Vercel deployment via GitHub
+
+See `docs/DEPLOYMENT.md` for the runbook (env vars, hosted DB, verification, rollback).
+
+### Task 18: Vercel-compatible config + DB-backed sessions
+
+**Files:** Modify `includes/config.example.php`, `includes/db.php`, `includes/helpers.php`; Create `includes/session_store.php`, `tests/session_check.php`.
+
+**Interfaces:**
+- `includes/config.example.php` returns `['host'=>getenv('DB_HOST') ?: '127.0.0.1', 'port'=>(int)(getenv('DB_PORT') ?: 3306), 'name'=>getenv('DB_NAME') ?: 'cropadvisory_db', 'user'=>getenv('DB_USER') ?: 'root', 'pass'=>getenv('DB_PASS') ?: '']` (local `config.php` stays as-is when present).
+- `class DbSessionHandler implements SessionHandlerInterface` in `includes/session_store.php` — `open/close/read/write/destroy/gc` over `php_sessions` table (`id VARCHAR(128) PK, data MEDIUMBLOB, last_activity INT UNSIGNED`); read returns `''` when missing; gc deletes older than `$max_lifetime`.
+- `helpers.php`: set `date_default_timezone_set('Asia/Manila')`; before `session_start`: if `getenv('DB_SESSIONS') === '1'` register the DB handler (fallback to file sessions if DB null); session cookie options add `cookie_secure` when HTTPS is on (`$_SERVER['HTTPS']` non-empty and not `off`) and `cookie_samesite=Lax`.
+
+Steps:
+- [ ] Create `php_sessions` table in schema (Phase 5 Task 19 file or `database.sql` directly) and `tests/session_check.php` (CLI or HTTP: login via `tests/http_check.py` with `DB_SESSIONS=1` on a DB session server → session valid after multiple requests; row exists in `php_sessions`).
+- [ ] Implement config env fallback, `DbSessionHandler`, helpers changes.
+- [ ] Run local PHP server with `DB_SESSIONS=1` (Windows: `set DB_SESSIONS=1 && php -S ...`) and run `python tests/http_check.py` → PASS; confirm login persists.
+- [ ] Commit: `feat(deploy): env-based DB config and MySQL-backed sessions`.
+
+### Task 19: Serverless-safe diagnosis uploads (no writable `uploads/` on Vercel)
+
+**Files:** Create `database_deploy.sql`, `photo.php`; Modify `database.sql`, `diagnose.php`, `includes/helpers.php` if needed.
+
+**Interfaces:**
+- Table `diagnosis_photos (diagnosis_id INT UNSIGNED PRIMARY KEY, mime VARCHAR(40) NOT NULL, data MEDIUMBLOB NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, CONSTRAINT fk_diagphoto_diag FOREIGN KEY (diagnosis_id) REFERENCES diagnoses(id) ON DELETE CASCADE) ENGINE=InnoDB` (idempotent `CREATE TABLE IF NOT EXISTS`); also include `php_sessions` table here for existing databases. Add both to `database.sql` for fresh installs.
+- `diagnose.php`: after inserting a diagnosis, if a photo was uploaded, read the temp file bytes and `INSERT INTO diagnosis_photos`; only also write to `uploads/` when the directory is writable AND `getenv('VERCEL')` is empty (legacy local behavior).
+- `photo.php`: `require_login()`; `GET ?id=<diagnosis_id>`; verify the diagnosis belongs to `current_user()` (staff roles may view); return `Content-Type: <mime>`, `X-Content-Type-Options: nosniff`, `Content-Length`, `Cache-Control: private, max-age=300`, then blob; 404 otherwise.
+- `diagnose.php` history: image `src="photo.php?id=<diag id>"` when a DB photo exists, else legacy `photo_path` file if present.
+
+Steps:
+- [ ] Add tables to `database.sql` and `database_deploy.sql`; apply `database_deploy.sql` to local DB (use `CREATE TABLE IF NOT EXISTS` so re-runs are safe).
+- [ ] Extend `tests/http_check.py`: multipart upload to `diagnose.php` → redirect; `GET photo.php?id=<id>` returns the uploaded bytes + `image/jpeg` (or png); other user gets 404.
+- [ ] Implement `diagnose.php` + `photo.php` changes; run test → PASS; commit `feat(deploy): store diagnosis photos in MySQL and serve via photo.php`.
+
+### Task 20: Deploy to Vercel via GitHub integration
+
+**Files:** Create `vercel.json`, `.vercelignore`; Modify `README.md`, `docs/DEPLOYMENT.md`, `AGENTS.md`.
+
+Steps:
+- [ ] Add `.vercelignore` (exclude `tests/`, `docs/`, `*.md`, `*.sql`, `*.py`, `start-local.bat`, `.github/`, `includes/config.php`, `init*.md`, `uploads/*.jpg`, `data/Crop_recommendation.csv`; keep `assets/`, PHP files, `includes/`, `app.css`, `app.js`, `sw.js`, `data/crop_profiles.json` if needed).
+- [ ] Add `vercel.json`: use the `vercel-php` community runtime (pin the latest verified version; confirm exact config syntax against https://github.com/vercel-community/php at implementation time) so every top-level `*.php` runs as a PHP function and static assets (`app.css`, `app.js`, `sw.js`, `assets/**`) are served statically; set region `sin1`.
+- [ ] Push branch to GitHub (`royekmazino/cropadvisory`). Create a hosted MySQL database (any free MySQL/MariaDB-compatible host, e.g. TiDB Cloud Serverless or Aiven); import `database.sql` (fresh) or `database.sql` + `database_deploy.sql` as applicable, plus `data/kaggle_profiles.sql`; confirm the app user can connect over TLS if the provider requires it (document the provider CA setting).
+- [ ] In Vercel dashboard: **Add New Project → Import Git Repository → `royekmazino/cropadvisory`**, framework preset "Other", production branch `main`. Add env vars: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SESSIONS=1` (and TLS settings if required). Deploy.
+- [ ] Follow the preview URL; verify with `BASE_URL=https://<deployment> python tests/http_check.py` plus manual checklist in `docs/DEPLOYMENT.md`: register → login persists across requests → advisory POST redirects to `?record=ID` → refresh creates no duplicate → records/detail scoped to user → diagnosis upload + `photo.php` display → CSV export → language switch keeps query → no PHP errors displayed. Confirm session cookie is `Secure` + `HttpOnly` + `SameSite=Lax`.
+- [ ] Copy the production URL into `docs/DEPLOYMENT.md` and `README.md`; screenshot landing + `app.php` result state into temp (do not commit); commit `docs: record Vercel production URL and verification` and push.
+- [ ] GitHub integration is now live: pushes to `main` auto-deploy to production and PRs get preview URLs. Rollback = Vercel dashboard → Deployment → Promote/Rollback.
+
+---
+
+## Verification matrix (run after Phase 4 and again after Phase 5)
+
+| Check | Command / method |
+|---|---|
+| PHP syntax | `Get-ChildItem -Recurse -Filter *.php \| % { php -l $_.FullName }` → 0 errors |
+| Logic assertions | `php tests/php_smoke.php` → PASS |
+| Recommender evals | `python evaluation.py`; `python evaluation_kaggle.py` |
+| Local HTTP flows | `python tests/http_check.py` |
+| Production HTTP flows | `$env:BASE_URL='https://<url>'; python tests/http_check.py` |
+| Visual states | Edge headless at 1440/1024/768/390 CSS px — landing, app empty/error/result, records, detail, calendar, prices |
+| Session persistence | Login, make 3+ requests / wait, confirm still logged in; inspect `php_sessions` rows |
+| Print | Browser print preview of result card hides nav/form |
+
+## Not in scope (call out separately if wanted)
+Staff diagnosis-review page; password reset + login rate limiting; new landing hero imagery; database schema changes beyond `php_sessions` / `diagnosis_photos`; deploying the Python preview (`app.py` is stdlib HTTP server, local-only).
