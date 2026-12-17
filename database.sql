@@ -85,8 +85,7 @@ CREATE TABLE IF NOT EXISTS advisory_records (
   INDEX idx_advisory_user (user_id)
 ) ENGINE=InnoDB;
 
--- Feature tables (farms, tracker, notifications, consultations,
--- diagnoses, market prices) + farm FK for advisory_records ---------------
+-- Feature tables (farms, tracker, notifications, diagnoses) + farm FK for advisory_records ---------------
 CREATE TABLE IF NOT EXISTS farms (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
@@ -125,17 +124,6 @@ CREATE TABLE IF NOT EXISTS notifications (
   INDEX idx_notif_user_date (user_id, remind_date)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS consultations (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id INT UNSIGNED NOT NULL, service VARCHAR(120) NOT NULL,
-  preferred_date DATE DEFAULT NULL, crop_code VARCHAR(20) DEFAULT '',
-  topic VARCHAR(150) NOT NULL, message TEXT, tech_reply TEXT,
-  status ENUM('Pending','Confirmed','Replied','Done') NOT NULL DEFAULT 'Pending',
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_consult_user FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
-  INDEX idx_consult_status (status)
-) ENGINE=InnoDB;
-
 CREATE TABLE IF NOT EXISTS diagnoses (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL, crop_code VARCHAR(20) NOT NULL,
@@ -145,27 +133,6 @@ CREATE TABLE IF NOT EXISTS diagnoses (
   CONSTRAINT fk_diag_user FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
   INDEX idx_diag_user (user_id)
 ) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS market_prices (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  crop_name VARCHAR(60) NOT NULL, market VARCHAR(80) NOT NULL DEFAULT 'Sample Public Market',
-  unit VARCHAR(20) NOT NULL DEFAULT 'kg', price DECIMAL(10,2) NOT NULL, price_date DATE NOT NULL,
-  INDEX idx_price_crop (crop_name)
-) ENGINE=InnoDB;
--- SAMPLE reference prices for the prototype (replace with real market data).
-INSERT INTO market_prices (crop_name, market, unit, price, price_date) VALUES
- ('Rice (Palay)','Sample Public Market','kg',58.00,'2026-12-01'),('Rice (Palay)','Sample Public Market','kg',59.50,'2026-12-08'),('Rice (Palay)','Sample Public Market','kg',60.00,'2026-12-15'),
- ('Corn (Mais)','Sample Public Market','kg',35.00,'2026-12-01'),('Corn (Mais)','Sample Public Market','kg',36.00,'2026-12-08'),('Corn (Mais)','Sample Public Market','kg',34.50,'2026-12-15'),
- ('Tomato (Kamatis)','Sample Public Market','kg',80.00,'2026-12-01'),('Tomato (Kamatis)','Sample Public Market','kg',88.00,'2026-12-08'),('Tomato (Kamatis)','Sample Public Market','kg',85.00,'2026-12-15'),
- ('Banana (Saging)','Sample Public Market','kg',55.00,'2026-12-01'),('Banana (Saging)','Sample Public Market','kg',56.00,'2026-12-08'),('Banana (Saging)','Sample Public Market','kg',57.50,'2026-12-15'),
- ('Mango (Mangga)','Sample Public Market','kg',120.00,'2026-12-01'),('Mango (Mangga)','Sample Public Market','kg',125.00,'2026-12-08'),('Mango (Mangga)','Sample Public Market','kg',130.00,'2026-12-15'),
- ('Eggplant (Talong)','Sample Public Market','kg',60.00,'2026-12-01'),('Eggplant (Talong)','Sample Public Market','kg',62.00,'2026-12-08'),('Eggplant (Talong)','Sample Public Market','kg',61.00,'2026-12-15');
-
--- Sample records (optional demo data) ----------------------------------
-INSERT INTO advisory_records
-  (crop_id, farmer_name, growth_stage, soil_type, season, water_availability, problem, area_ha, suitability_score, top_recommendation, notes)
-SELECT id, 'Sample Farmer', 'vegetative', 'clay', 'wet', 'high', 'none', 1.00, 100.0, 'Rice (Palay)', 'Demo record - safe to delete'
-FROM crops WHERE code = 'rice';
 
 -- DB-backed PHP sessions (serverless/Vercel: DB_SESSIONS=1) ----------------
 CREATE TABLE IF NOT EXISTS php_sessions (

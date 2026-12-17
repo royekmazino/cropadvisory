@@ -64,13 +64,11 @@ $tables = [
     'advisory_records'     => ['conflict' => 'id',         'order' => 'id', 'crop_map' => true],
     'growth_logs'          => ['conflict' => 'id',         'order' => 'id'],
     'notifications'        => ['conflict' => 'id',         'order' => 'id'],
-    'consultations'        => ['conflict' => 'id',         'order' => 'id'],
     'diagnoses'            => ['conflict' => 'id',         'order' => 'id'],
     'diagnosis_photos'     => ['conflict' => 'diagnosis_id', 'order' => 'diagnosis_id', 'blob_b64' => true],
-    'market_prices'        => ['conflict' => 'id',         'order' => 'id'],
     'kaggle_crop_profiles' => ['conflict' => 'crop_label', 'order' => 'crop_label'],
 ];
-$idTables = ['crops', 'users', 'farms', 'advisory_records', 'growth_logs', 'notifications', 'consultations', 'diagnoses', 'market_prices'];
+$idTables = ['crops', 'users', 'farms', 'advisory_records', 'growth_logs', 'notifications', 'diagnoses'];
 
 if ($truncate) {
     out('Truncating target tables (RESTART IDENTITY CASCADE)...');

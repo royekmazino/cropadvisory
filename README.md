@@ -1,6 +1,6 @@
 # CropAdvisory — ICS106 WST Final Project
 
-**Live app:** https://cropadvisory-dun.vercel.app — PHP 8.5 on Vercel (`vercel-php`) with Supabase PostgreSQL (schema in `supabase/migrations/`). The local setup below still works with MySQL/MariaDB.
+**Live app:** https://cropadvisory-dun.vercel.app — PHP 8 on Vercel (`vercel-php@0.9.0`) with Supabase PostgreSQL (schema in `supabase/migrations/`). The local setup below still works with MySQL/MariaDB.
 
 A database-driven web application that helps Filipino small-scale farmers choose a crop
 and get stage-specific advisory (fertilizer, water, soil, season, pest/disease guidance)
@@ -45,8 +45,9 @@ equivalent — same `config.php` works unchanged under XAMPP.)
 4. Create the database: open <http://localhost/phpmyadmin>, go to *Import*, choose
    `database.sql` — or run:
    `mysql -u root -p < database.sql`
-5. Copy `includes\config.example.php` → `includes\config.php` (edit credentials
-   only if your MySQL differs; XAMPP default is user `root`, empty password).
+5. Optional: copy `includes\config.example.php` → `includes\config.php` only if your MySQL
+   differs. With XAMPP defaults (user `root`, empty password, database `cropadvisory_db`) the app
+   works without `config.php` and picks up `config.example.php` automatically.
 6. Open <http://localhost/cropadvisory/> in your browser.
 
 > `config.php` is git-ignored — never commit real credentials.
@@ -77,12 +78,11 @@ equivalent — same `config.php` works unchanged under XAMPP.)
 
 ## Additional features
 
-- **Accounts & location:** register/login with hashed passwords; profile stores province/city/barangay + mobile; advisories save farm location and belong to the owner.
+- **Accounts & location:** register/login with hashed passwords; profile stores province/city/barangay + mobile (used as the advisory record's location fallback); advisories belong to the owner.
 - **Multi-farm profiles** (`farms.php`): save several farms; selecting one fills the advisory form.
-- **Weather auto-fill:** *Use my city weather* fills temperature/humidity/rainfall from Open-Meteo (free, no key).
-- **Soil-test presets:** one click fills typical N/P/K/pH values per soil type.
+- **Soil test tool** (`soiltest.php`): enter 7 soil-test values; **Use city weather** fills temperature, humidity and rainfall from Open-Meteo (free, no key, Philippine cities only) and **Fill sample values** loads typical numbers; **Rank 22 crops** shows the nearest-centroid match from the Kaggle dataset.
 - **Random Forest predictor:** `POST /api/ml` in the Python service (99.5% held-out; centroid ranking remains in PHP).
-- **Leaf diagnosis** (`diagnose.php`): upload a leaf photo (validated, max 5 MB) + symptoms → color analysis (GD) + likely-disease suggestions; photos saved for technician review.
+- **Leaf diagnosis** (`diagnose.php`): upload a leaf photo (validated, max 5 MB) + symptoms → color analysis (GD; runs on local PHP, skipped on Vercel where GD is absent) + likely-disease suggestions; photos stored in the DB and served owner-only via `photo.php`.
 - **Notifications** (`notifications.php`): in-app reminders (7-day follow-up, harvest −7 days) with unread badge. SMS is *not* enabled (needs a provider account; mobile number is stored ready for it).
 - **Growth tracker** (`tracker.php`): log planting/fertilizing/spraying/etc. with inputs; expected harvest computed from crop duration.
 - **Admin/MAO view** (`admin.php`): staff-only counts, advisories by city, account list.
@@ -108,8 +108,7 @@ Local staff/demo accounts on this PC: `demo/demo1234` (farmer), `tech/tech1234` 
   `data/crop_profiles.json` + `includes/kaggle_profiles.php` (per-crop centroids used by
   the Python/PHP recommenders), and `data/kaggle_profiles.sql` (MySQL table `kaggle_crop_profiles`;
   import after `database.sql`).
-- **Use:** optionally enter soil-test values (N/P/K, temperature, humidity, pH, rainfall)
-  in the form and the system also ranks all **22 Kaggle crops** by nearest-centroid match.
+- **Use:** open the **Soil Test** tool (sidebar → Field tools), enter soil-test values (N/P/K, temperature, humidity, pH, rainfall) — or fill weather from your city — and the system ranks all **22 Kaggle crops** by nearest-centroid match.
 
 ## Computational evaluation (summary)
 
