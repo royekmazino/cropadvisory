@@ -1,0 +1,719 @@
+{
+  "source": "Kaggle aksahaha/crop-recommendation (via HF mirror), cleaned by prepare_data.py",
+  "rows": 2200,
+  "features": [
+    "Nitrogen",
+    "phosphorus",
+    "potassium",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall"
+  ],
+  "global": {
+    "Nitrogen": {
+      "mean": 50.5518,
+      "std": 36.9089,
+      "min": 0.0,
+      "max": 140.0
+    },
+    "phosphorus": {
+      "mean": 53.3627,
+      "std": 32.9784,
+      "min": 5.0,
+      "max": 145.0
+    },
+    "potassium": {
+      "mean": 48.1491,
+      "std": 50.6364,
+      "min": 5.0,
+      "max": 205.0
+    },
+    "temperature": {
+      "mean": 25.6162,
+      "std": 5.0626,
+      "min": 8.8257,
+      "max": 43.6755
+    },
+    "humidity": {
+      "mean": 71.4818,
+      "std": 22.2588,
+      "min": 14.258,
+      "max": 99.9819
+    },
+    "ph": {
+      "mean": 6.4695,
+      "std": 0.7738,
+      "min": 3.5048,
+      "max": 9.9351
+    },
+    "rainfall": {
+      "mean": 103.4637,
+      "std": 54.9459,
+      "min": 20.2113,
+      "max": 298.5601
+    }
+  },
+  "crops": {
+    "apple": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 20.8,
+        "phosphorus": 134.22,
+        "potassium": 199.89,
+        "temperature": 22.6309,
+        "humidity": 92.3334,
+        "ph": 5.9297,
+        "rainfall": 112.6548
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 120.0,
+        "potassium": 195.0,
+        "temperature": 21.0365,
+        "humidity": 90.0258,
+        "ph": 5.5143,
+        "rainfall": 100.1173
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 145.0,
+        "potassium": 205.0,
+        "temperature": 23.9969,
+        "humidity": 94.9205,
+        "ph": 6.4992,
+        "rainfall": 124.9832
+      }
+    },
+    "banana": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 100.23,
+        "phosphorus": 82.01,
+        "potassium": 50.05,
+        "temperature": 27.3768,
+        "humidity": 80.3581,
+        "ph": 5.9839,
+        "rainfall": 104.627
+      },
+      "min": {
+        "Nitrogen": 80.0,
+        "phosphorus": 70.0,
+        "potassium": 45.0,
+        "temperature": 25.0102,
+        "humidity": 75.0319,
+        "ph": 5.5054,
+        "rainfall": 90.1098
+      },
+      "max": {
+        "Nitrogen": 120.0,
+        "phosphorus": 95.0,
+        "potassium": 55.0,
+        "temperature": 29.9089,
+        "humidity": 84.9785,
+        "ph": 6.4901,
+        "rainfall": 119.848
+      }
+    },
+    "blackgram": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 40.02,
+        "phosphorus": 67.47,
+        "potassium": 19.24,
+        "temperature": 29.9733,
+        "humidity": 65.1184,
+        "ph": 7.134,
+        "rainfall": 67.8842
+      },
+      "min": {
+        "Nitrogen": 20.0,
+        "phosphorus": 55.0,
+        "potassium": 15.0,
+        "temperature": 25.0974,
+        "humidity": 60.0653,
+        "ph": 6.5001,
+        "rainfall": 60.4179
+      },
+      "max": {
+        "Nitrogen": 60.0,
+        "phosphorus": 80.0,
+        "potassium": 25.0,
+        "temperature": 34.9466,
+        "humidity": 69.961,
+        "ph": 7.7753,
+        "rainfall": 74.9156
+      }
+    },
+    "chickpea": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 40.09,
+        "phosphorus": 67.79,
+        "potassium": 79.92,
+        "temperature": 18.8728,
+        "humidity": 16.8604,
+        "ph": 7.337,
+        "rainfall": 80.059
+      },
+      "min": {
+        "Nitrogen": 20.0,
+        "phosphorus": 55.0,
+        "potassium": 75.0,
+        "temperature": 17.025,
+        "humidity": 14.258,
+        "ph": 5.989,
+        "rainfall": 65.1137
+      },
+      "max": {
+        "Nitrogen": 60.0,
+        "phosphorus": 80.0,
+        "potassium": 85.0,
+        "temperature": 20.995,
+        "humidity": 19.9698,
+        "ph": 8.8687,
+        "rainfall": 94.7819
+      }
+    },
+    "coconut": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 21.98,
+        "phosphorus": 16.93,
+        "potassium": 30.59,
+        "temperature": 27.4099,
+        "humidity": 94.8443,
+        "ph": 5.9766,
+        "rainfall": 175.6866
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 5.0,
+        "potassium": 25.0,
+        "temperature": 25.0087,
+        "humidity": 90.0173,
+        "ph": 5.5016,
+        "rainfall": 131.09
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 30.0,
+        "potassium": 35.0,
+        "temperature": 29.8691,
+        "humidity": 99.9819,
+        "ph": 6.4705,
+        "rainfall": 225.6324
+      }
+    },
+    "coffee": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 101.2,
+        "phosphorus": 28.74,
+        "potassium": 29.94,
+        "temperature": 25.5405,
+        "humidity": 58.8698,
+        "ph": 6.7903,
+        "rainfall": 158.0663
+      },
+      "min": {
+        "Nitrogen": 80.0,
+        "phosphorus": 15.0,
+        "potassium": 25.0,
+        "temperature": 23.0595,
+        "humidity": 50.0456,
+        "ph": 6.0209,
+        "rainfall": 115.1564
+      },
+      "max": {
+        "Nitrogen": 120.0,
+        "phosphorus": 40.0,
+        "potassium": 35.0,
+        "temperature": 27.9237,
+        "humidity": 69.9481,
+        "ph": 7.4932,
+        "rainfall": 199.4736
+      }
+    },
+    "cotton": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 117.77,
+        "phosphorus": 46.24,
+        "potassium": 19.56,
+        "temperature": 23.989,
+        "humidity": 79.8435,
+        "ph": 6.9127,
+        "rainfall": 80.398
+      },
+      "min": {
+        "Nitrogen": 100.0,
+        "phosphorus": 35.0,
+        "potassium": 15.0,
+        "temperature": 22.0009,
+        "humidity": 75.0054,
+        "ph": 5.801,
+        "rainfall": 60.6538
+      },
+      "max": {
+        "Nitrogen": 140.0,
+        "phosphorus": 60.0,
+        "potassium": 25.0,
+        "temperature": 25.9924,
+        "humidity": 84.8767,
+        "ph": 7.9947,
+        "rainfall": 99.931
+      }
+    },
+    "grapes": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 23.18,
+        "phosphorus": 132.53,
+        "potassium": 200.11,
+        "temperature": 23.8496,
+        "humidity": 81.8752,
+        "ph": 6.0259,
+        "rainfall": 69.6118
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 120.0,
+        "potassium": 195.0,
+        "temperature": 8.8257,
+        "humidity": 80.0164,
+        "ph": 5.5109,
+        "rainfall": 65.011
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 145.0,
+        "potassium": 205.0,
+        "temperature": 41.9487,
+        "humidity": 83.9835,
+        "ph": 6.4996,
+        "rainfall": 74.9151
+      }
+    },
+    "jute": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 78.4,
+        "phosphorus": 46.86,
+        "potassium": 39.99,
+        "temperature": 24.9584,
+        "humidity": 79.6399,
+        "ph": 6.7328,
+        "rainfall": 174.7928
+      },
+      "min": {
+        "Nitrogen": 60.0,
+        "phosphorus": 35.0,
+        "potassium": 35.0,
+        "temperature": 23.0943,
+        "humidity": 70.8826,
+        "ph": 6.0025,
+        "rainfall": 150.2355
+      },
+      "max": {
+        "Nitrogen": 100.0,
+        "phosphorus": 60.0,
+        "potassium": 45.0,
+        "temperature": 26.9858,
+        "humidity": 89.8911,
+        "ph": 7.488,
+        "rainfall": 199.8363
+      }
+    },
+    "kidneybeans": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 20.75,
+        "phosphorus": 67.54,
+        "potassium": 20.05,
+        "temperature": 20.1151,
+        "humidity": 21.6054,
+        "ph": 5.7494,
+        "rainfall": 105.9198
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 55.0,
+        "potassium": 15.0,
+        "temperature": 15.3304,
+        "humidity": 18.0922,
+        "ph": 5.503,
+        "rainfall": 60.2755
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 80.0,
+        "potassium": 25.0,
+        "temperature": 24.9236,
+        "humidity": 24.9697,
+        "ph": 5.9981,
+        "rainfall": 149.7441
+      }
+    },
+    "lentil": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 18.77,
+        "phosphorus": 68.36,
+        "potassium": 19.41,
+        "temperature": 24.5091,
+        "humidity": 64.8048,
+        "ph": 6.9279,
+        "rainfall": 45.6805
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 55.0,
+        "potassium": 15.0,
+        "temperature": 18.0649,
+        "humidity": 60.0912,
+        "ph": 5.9165,
+        "rainfall": 35.0348
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 80.0,
+        "potassium": 25.0,
+        "temperature": 29.9441,
+        "humidity": 69.9238,
+        "ph": 7.8415,
+        "rainfall": 54.9394
+      }
+    },
+    "maize": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 77.76,
+        "phosphorus": 48.44,
+        "potassium": 19.79,
+        "temperature": 22.3892,
+        "humidity": 65.0922,
+        "ph": 6.2452,
+        "rainfall": 84.767
+      },
+      "min": {
+        "Nitrogen": 60.0,
+        "phosphorus": 35.0,
+        "potassium": 15.0,
+        "temperature": 18.0419,
+        "humidity": 55.2822,
+        "ph": 5.5137,
+        "rainfall": 60.6517
+      },
+      "max": {
+        "Nitrogen": 100.0,
+        "phosphorus": 60.0,
+        "potassium": 25.0,
+        "temperature": 26.5499,
+        "humidity": 74.8291,
+        "ph": 6.9958,
+        "rainfall": 109.7515
+      }
+    },
+    "mango": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 20.07,
+        "phosphorus": 27.18,
+        "potassium": 29.92,
+        "temperature": 31.2088,
+        "humidity": 50.1566,
+        "ph": 5.7664,
+        "rainfall": 94.7045
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 15.0,
+        "potassium": 25.0,
+        "temperature": 27.0032,
+        "humidity": 45.0224,
+        "ph": 4.5075,
+        "rainfall": 89.2915
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 40.0,
+        "potassium": 35.0,
+        "temperature": 35.9901,
+        "humidity": 54.9641,
+        "ph": 6.9674,
+        "rainfall": 100.8125
+      }
+    },
+    "mothbeans": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 21.44,
+        "phosphorus": 48.01,
+        "potassium": 20.23,
+        "temperature": 28.1949,
+        "humidity": 53.1604,
+        "ph": 6.8312,
+        "rainfall": 51.1985
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 35.0,
+        "potassium": 15.0,
+        "temperature": 24.0183,
+        "humidity": 40.0093,
+        "ph": 3.5048,
+        "rainfall": 30.9201
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 60.0,
+        "potassium": 25.0,
+        "temperature": 31.9993,
+        "humidity": 64.9559,
+        "ph": 9.9351,
+        "rainfall": 74.4433
+      }
+    },
+    "mungbean": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 20.99,
+        "phosphorus": 47.28,
+        "potassium": 19.87,
+        "temperature": 28.5258,
+        "humidity": 85.5,
+        "ph": 6.724,
+        "rainfall": 48.4036
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 35.0,
+        "potassium": 15.0,
+        "temperature": 27.0147,
+        "humidity": 80.035,
+        "ph": 6.2189,
+        "rainfall": 36.1204
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 60.0,
+        "potassium": 25.0,
+        "temperature": 29.9145,
+        "humidity": 89.9962,
+        "ph": 7.1995,
+        "rainfall": 59.8723
+      }
+    },
+    "muskmelon": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 100.32,
+        "phosphorus": 17.72,
+        "potassium": 50.08,
+        "temperature": 28.6631,
+        "humidity": 92.3428,
+        "ph": 6.3588,
+        "rainfall": 24.69
+      },
+      "min": {
+        "Nitrogen": 80.0,
+        "phosphorus": 5.0,
+        "potassium": 45.0,
+        "temperature": 27.0242,
+        "humidity": 90.0151,
+        "ph": 6.0029,
+        "rainfall": 20.2113
+      },
+      "max": {
+        "Nitrogen": 120.0,
+        "phosphorus": 30.0,
+        "potassium": 55.0,
+        "temperature": 29.9435,
+        "humidity": 94.9622,
+        "ph": 6.7811,
+        "rainfall": 29.8668
+      }
+    },
+    "orange": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 19.58,
+        "phosphorus": 16.55,
+        "potassium": 10.01,
+        "temperature": 22.7657,
+        "humidity": 92.1702,
+        "ph": 7.017,
+        "rainfall": 110.475
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 5.0,
+        "potassium": 5.0,
+        "temperature": 10.0108,
+        "humidity": 90.0062,
+        "ph": 6.0104,
+        "rainfall": 100.1738
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 30.0,
+        "potassium": 15.0,
+        "temperature": 34.9067,
+        "humidity": 94.9642,
+        "ph": 7.9958,
+        "rainfall": 119.6947
+      }
+    },
+    "papaya": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 49.88,
+        "phosphorus": 59.05,
+        "potassium": 50.04,
+        "temperature": 33.7239,
+        "humidity": 92.4034,
+        "ph": 6.7414,
+        "rainfall": 142.6278
+      },
+      "min": {
+        "Nitrogen": 31.0,
+        "phosphorus": 46.0,
+        "potassium": 45.0,
+        "temperature": 23.0124,
+        "humidity": 90.0386,
+        "ph": 6.5015,
+        "rainfall": 40.3515
+      },
+      "max": {
+        "Nitrogen": 70.0,
+        "phosphorus": 70.0,
+        "potassium": 55.0,
+        "temperature": 43.6755,
+        "humidity": 94.9448,
+        "ph": 6.9935,
+        "rainfall": 248.8593
+      }
+    },
+    "pigeonpeas": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 20.73,
+        "phosphorus": 67.73,
+        "potassium": 20.29,
+        "temperature": 27.7418,
+        "humidity": 48.0616,
+        "ph": 5.7942,
+        "rainfall": 149.4576
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 55.0,
+        "potassium": 15.0,
+        "temperature": 18.3191,
+        "humidity": 30.4005,
+        "ph": 4.5482,
+        "rainfall": 90.0542
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 80.0,
+        "potassium": 25.0,
+        "temperature": 36.9779,
+        "humidity": 69.6914,
+        "ph": 7.4454,
+        "rainfall": 198.8299
+      }
+    },
+    "pomegranate": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 18.87,
+        "phosphorus": 18.75,
+        "potassium": 40.21,
+        "temperature": 21.8378,
+        "humidity": 90.1255,
+        "ph": 6.4292,
+        "rainfall": 107.5284
+      },
+      "min": {
+        "Nitrogen": 0.0,
+        "phosphorus": 5.0,
+        "potassium": 35.0,
+        "temperature": 18.0713,
+        "humidity": 85.1291,
+        "ph": 5.5619,
+        "rainfall": 102.5185
+      },
+      "max": {
+        "Nitrogen": 40.0,
+        "phosphorus": 30.0,
+        "potassium": 45.0,
+        "temperature": 24.9627,
+        "humidity": 94.999,
+        "ph": 7.1995,
+        "rainfall": 112.4751
+      }
+    },
+    "rice": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 79.89,
+        "phosphorus": 47.58,
+        "potassium": 39.87,
+        "temperature": 23.6893,
+        "humidity": 82.2728,
+        "ph": 6.4255,
+        "rainfall": 236.1811
+      },
+      "min": {
+        "Nitrogen": 60.0,
+        "phosphorus": 35.0,
+        "potassium": 35.0,
+        "temperature": 20.0454,
+        "humidity": 80.1227,
+        "ph": 5.0053,
+        "rainfall": 182.5616
+      },
+      "max": {
+        "Nitrogen": 99.0,
+        "phosphorus": 60.0,
+        "potassium": 45.0,
+        "temperature": 26.93,
+        "humidity": 84.9691,
+        "ph": 7.8685,
+        "rainfall": 298.5601
+      }
+    },
+    "watermelon": {
+      "n": 100,
+      "mean": {
+        "Nitrogen": 99.42,
+        "phosphorus": 17.0,
+        "potassium": 50.22,
+        "temperature": 25.5918,
+        "humidity": 85.1604,
+        "ph": 6.4958,
+        "rainfall": 50.7862
+      },
+      "min": {
+        "Nitrogen": 80.0,
+        "phosphorus": 5.0,
+        "potassium": 45.0,
+        "temperature": 24.0436,
+        "humidity": 80.0262,
+        "ph": 6.001,
+        "rainfall": 40.1265
+      },
+      "max": {
+        "Nitrogen": 120.0,
+        "phosphorus": 30.0,
+        "potassium": 55.0,
+        "temperature": 26.986,
+        "humidity": 89.9841,
+        "ph": 6.9565,
+        "rainfall": 59.7598
+      }
+    }
+  }
+}

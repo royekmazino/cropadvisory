@@ -1,0 +1,51 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/includes/helpers.php';
+require __DIR__ . '/includes/db.php';
+require __DIR__ . '/includes/auth.php';
+require __DIR__ . '/includes/crops.php';
+$currentUser = require_login();
+
+// Indicative Philippine planting months per crop (general guidance).
+$PLANTING = [
+    'rice'     => [6, 7, 8, 9, 10, 11],
+    'corn'     => [11, 12, 1, 2, 6, 7],
+    'tomato'   => [10, 11, 12, 1],
+    'banana'   => [6, 7, 8],
+    'mango'    => [11, 12, 1],
+    'coconut'  => [6, 7, 8],
+    'eggplant' => [11, 12, 1, 2],
+    'okra'     => [2, 3, 4, 5, 8, 9, 10],
+];
+$MONTHS = ['Ja', 'Fe', 'Ma', 'Ap', 'My', 'Ju', 'Jl', 'Au', 'Se', 'Oc', 'No', 'De'];
+$nowMonth = (int)date('n');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planting Calendar — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="calendar-days"></i> <?= h(t('nav_calendar')) ?></p></header>
+<?php include __DIR__ . '/includes/nav.php'; ?>
+<main class="wrap">
+  <section class="card">
+    <h2>When to plant (Philippines)</h2>
+    <p class="hint">Green cells = best planting months for each crop. Mango months mark flower-induction period (harvest usually Apr–Jun). Always adjust to your local rain onset and your Municipal Agriculture Office calendar. Current month highlighted.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Crop</th><?php foreach ($MONTHS as $i => $m): ?><th<?= ($i + 1) === $nowMonth ? ' style="outline:2px solid var(--accent)"' : '' ?>><?= h($m) ?></th><?php endforeach; ?><th>Harvest</th></tr></thead>
+      <tbody>
+      <?php foreach ($PLANTING as $code => $months): $c = crop_catalog()[$code]; ?>
+        <tr><td><strong><?= h($c['name']) ?></strong></td>
+        <?php for ($m = 1; $m <= 12; $m++): ?>
+          <td<?= in_array($m, $months, true) ? ' style="background:#bfe3c2;font-weight:800;color:var(--green)"' : '' ?>><?= in_array($m, $months, true) ? '✓' : '·' ?></td>
+        <?php endfor; ?>
+        <td><?= h($c['harvest_days']) ?></td></tr>
+      <?php endforeach; ?>
+      </tbody></table></div>
+    <p class="hint">Tip: log your actual planting in the <a href="tracker.php">Growth Tracker</a> to get a computed expected harvest date and reminders.</p>
+  </section>
+</main>
+<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
+<script src="assets/vendor/lucide.min.js"></script><script src="app.js"></script>
+</body>
+</html>

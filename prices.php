@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/includes/helpers.php';
+require __DIR__ . '/includes/db.php';
+require __DIR__ . '/includes/auth.php';
+$currentUser = require_login();
+$pdo = db_pdo();
+$byCrop = [];
+if ($pdo !== null) {
+    try {
+        $rows = $pdo->query('SELECT * FROM market_prices ORDER BY crop_name, price_date')->fetchAll();
+        foreach ($rows as $r) $byCrop[$r['crop_name']][] = $r;
+    } catch (PDOException $e) { $byCrop = []; }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Prices — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="chart-column"></i> <?= h(t('nav_prices')) ?></p></header>
+<?php include __DIR__ . '/includes/nav.php'; ?>
+<main class="wrap">
+  <div class="notice"><i data-lucide="info"></i> Prices shown are <strong>sample/reference values</strong> seeded for this student prototype (weekly trend illustration). Before selling, confirm today's actual price at your local public market / DA price monitoring.</div>
+  <?php if ($byCrop === []): ?>
+    <section class="card"><p class="hint">No price data yet. Import <code>database.sql</code> / <code>database_features.sql</code> to seed market prices.</p></section>
+  <?php endif; ?>
+  <?php foreach ($byCrop as $crop => $series): ?>
+    <?php $latest = end($series); $max = max(array_column($series, 'price')); ?>
+    <section class="card">
+      <h2><?= h($crop) ?> — ₱<?= h($latest['price']) ?>/<?= h($latest['unit']) ?>
+        <small class="hint">(<?= h($latest['market']) ?> · <?= h($latest['price_date']) ?>)</small></h2>
+      <?php foreach ($series as $p): ?>
+        <div class="bar-row"><span><?= h($p['price_date']) ?></span>
+          <span class="bar-track" style="height:20px"><span class="bar-fill" style="display:block;width:<?= h((string)(int)round($p['price'] / $max * 100)) ?>%"></span></span>
+          <span>₱<?= h($p['price']) ?></span></div>
+      <?php endforeach; ?>
+    </section>
+  <?php endforeach; ?>
+</main>
+<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
+<script src="assets/vendor/lucide.min.js"></script><script src="app.js"></script>
+</body>
+</html>

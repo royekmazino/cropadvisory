@@ -1,0 +1,6 @@
+# Uploaded leaf photos: never execute code from this directory.
+php_admin_engine off
+<FilesMatch "\.(php|phtml|php3|php4|php5|phps|cgi|pl|asp|aspx|shtml)$">
+  Require all denied
+</FilesMatch>
+Options -ExecCGI

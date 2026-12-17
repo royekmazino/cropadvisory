@@ -1,0 +1,5 @@
+# Never commit real credentials
+includes/config.php
+*.log
+.DS_Store
+__pycache__/

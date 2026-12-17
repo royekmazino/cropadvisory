@@ -1,0 +1,331 @@
+// CropAdvisory frontend behaviour (shared by index.php and demo.html)
+(function () {
+  "use strict";
+  if (window.lucide) window.lucide.createIcons();
+
+  var soilHints = {
+    loamy: "Loamy: good all-round soil.",
+    clay: "Clay: holds water, drains poorly - raised beds help.",
+    sandy: "Sandy: dries fast, needs frequent small watering + compost.",
+    clay_loam: "Clay loam: fertile but can compact when wet."
+  };
+  var seasonHints = {
+    wet: "Wet season (Jun-Nov): ensure drainage, watch fungal disease.",
+    dry: "Dry season (Dec-May): irrigate mornings/evenings, mulch.",
+    transition: "Transition: erratic rain - check forecast daily."
+  };
+
+  function updateHints() {
+    var soil = document.getElementById("soil");
+    var season = document.getElementById("season");
+    var sh = document.getElementById("soil-hint");
+    var eh = document.getElementById("season-hint");
+    if (sh && soil) sh.textContent = soilHints[soil.value] || "";
+    if (eh && season) eh.textContent = seasonHints[season.value] || "";
+  }
+
+  ["soil", "season"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("change", updateHints);
+  });
+  updateHints();
+
+  // Clicking a crop card fills the crop dropdown (demo + PHP forms share ids)
+  document.querySelectorAll("[data-crop]").forEach(function (card) {
+    card.addEventListener("click", function () {
+      var sel = document.getElementById("crop");
+      if (sel) sel.value = card.getAttribute("data-crop");
+      var form = document.getElementById("advisory-form");
+      if (form) form.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  // Confirm destructive actions
+  document.querySelectorAll("form[data-confirm]").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      if (!window.confirm(f.getAttribute("data-confirm"))) e.preventDefault();
+    });
+  });
+
+  // Live filter for the records table
+  var filter = document.getElementById("record-filter");
+  if (filter) {
+    filter.addEventListener("input", function () {
+      var q = filter.value.toLowerCase();
+      document.querySelectorAll("#records-table tbody tr").forEach(function (row) {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+  }
+
+  // Register form: client-side password confirmation (server re-checks too)
+  var regForm = document.getElementById("register-form");
+  if (regForm) {
+    regForm.addEventListener("submit", function (e) {
+      var p = document.getElementById("password");
+      var c = document.getElementById("confirm_password");
+      if (p && c && p.value !== c.value) {
+        e.preventDefault();
+        alert("Passwords do not match.");
+      }
+    });
+  }
+
+  // ---- Python preview mode (demo.html): submit via fetch to /api/recommend ----
+  var form = document.getElementById("advisory-form");
+  var isApiMode = document.body && document.body.getAttribute("data-mode") === "api";
+  if (isApiMode && form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var area = parseFloat(document.getElementById("area_ha").value);
+      if (!area || area <= 0) { alert("Area must be greater than 0 hectares."); return; }
+      var payload = {
+        crop: document.getElementById("crop").value,
+        stage: document.getElementById("stage").value,
+        soil: document.getElementById("soil").value,
+        season: document.getElementById("season").value,
+        water: document.getElementById("water").value,
+        problem: document.getElementById("problem").value,
+        area_ha: area
+      };
+      fetch("/api/recommend", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json(); })
+        .then(renderResult)
+        .catch(function () { alert("Could not reach the advisory server. Is python app.py running?"); });
+
+      // Optional Kaggle-based ranking if all 7 soil-test fields are filled
+      var kFields = ["Nitrogen", "phosphorus", "potassium", "temperature", "humidity", "ph", "rainfall"];
+      var kPayload = {}, kFilled = true;
+      kFields.forEach(function (f) {
+        var el = document.getElementById("k-" + f);
+        var v = el ? parseFloat(el.value) : NaN;
+        if (isNaN(v)) kFilled = false;
+        kPayload[f] = v;
+      });
+      if (kFilled) {
+        fetch("/api/kaggle", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(kPayload)
+        }).then(function (r) { return r.json(); })
+          .then(function (d) { if (!d.error) renderKaggle(d); })
+          .catch(function () { /* advisory result already shown */ });
+      }
+    });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function hidePlaceholder() {
+    var ph = document.getElementById("demo-placeholder");
+    if (ph) ph.style.display = "none";
+  }
+
+  function renderKaggle(d) {
+    var out = document.getElementById("kaggle-result");
+    if (!out) return;
+    hidePlaceholder();
+    var bars = d.ranking.map(function (r, i) {
+      var top = i === 0 ? " top" : "";
+      var label = r.label.charAt(0).toUpperCase() + r.label.slice(1);
+      return '<div class="bar-row"><span>' + esc(label) + '</span>' +
+        '<span class="bar-track"><span class="bar-fill' + top + '" style="display:block;width:' +
+        Math.round(r.score) + '%"></span></span><span>' + r.score + '</span></div>';
+    }).join("");
+    out.innerHTML = '<section class="card"><h2><i data-lucide="flask-conical"></i> Soil-test-based recommendation (22 crops)</h2>' +
+      '<div class="top-pick"><i data-lucide="trophy"></i> <b>Top recommendation for your soil:</b> ' +
+      esc(d.ranking[0] ? (d.ranking[0].label.charAt(0).toUpperCase() + d.ranking[0].label.slice(1)) : "") + ' — ' + (d.ranking[0] ? d.ranking[0].score : "") + '</div>' +
+      '<p class="hint">Matched against per-crop averages from the crop dataset (2,200 rows) using your soil-test values.</p>' + bars + "</section>";
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function renderResult(d) {
+    var out = document.getElementById("result");
+    if (!out) return;
+    hidePlaceholder();
+    var c = d.crop;
+    out.innerHTML =
+      '<section class="card"><h2>Advisory for ' + esc(c.name) + ' — ' + esc(d.stage_label) + "</h2>" +
+      '<div class="kv">' +
+      "<div><b>Season</b>" + esc(c.season) + "</div>" +
+      "<div><b>Harvest</b>" + esc(c.harvest_days) + "</div>" +
+      "<div><b>Soil pH</b>" + esc(c.ph) + "</div>" +
+      "<div><b>Water</b>" + esc(c.water) + "</div>" +
+      "<div><b>Spacing</b>" + esc(c.spacing) + "</div>" +
+      "<div><b>Fertilizer this stage</b>N " + d.fertilizer_kg_this_stage.N + " kg · P₂O₅ " +
+      d.fertilizer_kg_this_stage.P + " kg · K₂O " + d.fertilizer_kg_this_stage.K + " kg</div></div>" +
+      "<p><b>Stage:</b> " + esc(d.stage_advice) + "</p>" +
+      "<p><b>Soil:</b> " + esc(d.soil_advice) + "</p>" +
+      "<p><b>Season:</b> " + esc(d.season_advice) + "</p>" +
+      "<p><b>Problem:</b> " + esc(d.problem_advice) + "</p>" +
+      "<p><b>Pests:</b> " + esc(c.pests.join(", ")) + "</p>" +
+      "<p><b>Diseases:</b> " + esc(c.diseases.join(", ")) + "</p>" +
+      "<p><b>Tips:</b> " + esc(c.tips.join(" · ")) + "</p>" +
+      "<p class='hint'>" + esc(d.fertilizer_note) + "</p>" +
+      '<p class="no-print"><button type="button" class="btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Print / save this advisory</button></p></section>';
+    if (window.lucide) window.lucide.createIcons();
+    out.scrollIntoView({ behavior: "smooth" });
+  }
+
+  // Saved-farm preset: selecting a farm fills soil/season/water/area/location.
+  var farmSel = document.getElementById("farm_id");
+  if (farmSel) {
+    farmSel.addEventListener("change", function () {
+      var o = farmSel.options[farmSel.selectedIndex];
+      if (!o || !o.value) return;
+      function setVal(id, v) { var el = document.getElementById(id); if (el && v) el.value = v; }
+      setVal("soil", o.dataset.soil); setVal("season", o.dataset.season);
+      setVal("water", o.dataset.water); setVal("area_ha", o.dataset.area);
+      setVal("province", o.dataset.province); setVal("city", o.dataset.city); setVal("barangay", o.dataset.barangay);
+      updateHints();
+    });
+  }
+
+  // Soil-test sample presets (typical values per soil type - user can edit after).
+  var presetsBtn = document.getElementById("presets-btn");
+  if (presetsBtn) {
+    presetsBtn.addEventListener("click", function () {
+      var table = {
+        loamy:     { Nitrogen: 80, phosphorus: 40, potassium: 40, temperature: 26, humidity: 78, ph: 6.5, rainfall: 160 },
+        clay:      { Nitrogen: 90, phosphorus: 45, potassium: 40, temperature: 27, humidity: 82, ph: 6.2, rainfall: 200 },
+        sandy:     { Nitrogen: 50, phosphorus: 30, potassium: 35, temperature: 28, humidity: 70, ph: 6.0, rainfall: 120 },
+        clay_loam: { Nitrogen: 85, phosphorus: 42, potassium: 42, temperature: 26.5, humidity: 80, ph: 6.4, rainfall: 190 }
+      };
+      var soilEl = document.getElementById("soil");
+      var ids = { Nitrogen: "k-Nitrogen", phosphorus: "k-phosphorus", potassium: "k-potassium",
+                  temperature: "k-temperature", humidity: "k-humidity", ph: "k-ph", rainfall: "k-rainfall" };
+      var preset = table[(soilEl && soilEl.value) || "loamy"] || table.loamy;
+      Object.keys(ids).forEach(function (f) {
+        var el = document.getElementById(ids[f]);
+        if (el) el.value = preset[f];
+      });
+    });
+  }
+
+  // Weather auto-fill via Open-Meteo (free, no API key): city -> temperature/humidity/rainfall.
+  var weatherBtn = document.getElementById("weather-btn");
+  if (weatherBtn) {
+    weatherBtn.addEventListener("click", function () {
+      var cityEl = document.getElementById("k-city");
+      var note = document.getElementById("weather-note");
+      var city = cityEl ? cityEl.value.trim() : "";
+      if (!city) { alert("Type your city/municipality first (e.g. Lucena, Quezon)."); return; }
+      weatherBtn.disabled = true;
+      if (note) note.textContent = "Fetching weather for " + city + "…";
+      fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1&language=en&format=json")
+        .then(function (r) { return r.json(); })
+        .then(function (g) {
+          if (!g.results || !g.results.length) throw new Error("City not found. Try the city name only (e.g. Lucena).");
+          var loc = g.results[0];
+          var url = "https://api.open-meteo.com/v1/forecast?latitude=" + loc.latitude + "&longitude=" + loc.longitude +
+                    "&current=temperature_2m,relative_humidity_2m&daily=precipitation_sum&forecast_days=7&timezone=Asia%2FManila";
+          return fetch(url).then(function (r) { return r.json(); }).then(function (w) {
+            function setVal(id, v) { var el = document.getElementById(id); if (el) el.value = v; }
+            setVal("k-temperature", Math.round(w.current.temperature_2m * 10) / 10);
+            setVal("k-humidity", Math.round(w.current.relative_humidity_2m));
+            var rain = (w.daily && w.daily.precipitation_sum || []).reduce(function (a, b) { return a + (b || 0); }, 0);
+            setVal("k-rainfall", Math.round(rain * 10) / 10);
+            if (note) note.textContent = "Weather for " + loc.name + " filled in. Rainfall = next 7-day forecast total (mm). N/P/K and pH still need a soil test (or use sample presets).";
+          });
+        })
+        .catch(function (err) {
+          if (note) note.textContent = "Weather fetch failed (" + err.message + "). You may be offline — use sample presets instead.";
+        })
+        .finally(function () { weatherBtn.disabled = false; });
+    });
+  }
+
+  // Random Forest prediction (Python preview service /api/ml - demo page).
+  var mlBtn = document.getElementById("ml-btn");
+  if (mlBtn) {
+    mlBtn.addEventListener("click", function () {
+      var ids = { Nitrogen: "k-Nitrogen", phosphorus: "k-phosphorus", potassium: "k-potassium",
+                  temperature: "k-temperature", humidity: "k-humidity", ph: "k-ph", rainfall: "k-rainfall" };
+      var payload = {}, ok = true;
+      Object.keys(ids).forEach(function (f) {
+        var el = document.getElementById(ids[f]);
+        var v = el ? parseFloat(el.value) : NaN;
+        if (isNaN(v)) ok = false;
+        payload[f] = v;
+      });
+      if (!ok) { alert("Fill all 7 soil-test values first (or use weather/presets)."); return; }
+      var out = document.getElementById("ml-result");
+      fetch("/api/ml", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!out) return;
+          if (d.error) { out.innerHTML = '<div class="error">' + esc(d.error) + "</div>"; return; }
+          var rows = d.top5.map(function (t) {
+            return '<div class="bar-row"><span>' + esc(t.label) + '</span><span class="bar-track"><span class="bar-fill" style="display:block;width:' +
+              Math.round(t.probability * 100) + '%"></span></span><span>' + Math.round(t.probability * 100) + '%</span></div>';
+          }).join("");
+          out.innerHTML = '<section class="card"><h2><i data-lucide="brain"></i> Random Forest prediction</h2>' +
+            '<div class="top-pick">Best match: <b>' + esc(d.prediction) + "</b></div>" + rows +
+            '<p class="hint">' + esc(d.model || "") + " (held-out accuracy 99.5% on held-out dataset rows.)</p></section>";
+          if (window.lucide) window.lucide.createIcons();
+          out.scrollIntoView({ behavior: "smooth" });
+        })
+        .catch(function () { alert("ML service unavailable. Run: python app.py (scikit-learn required)."); });
+    });
+  }
+
+  // Low-data mode toggle (persisted): hides photos/hero image, calmer motion.
+  var lowBtn = document.createElement("button");
+  lowBtn.type = "button";
+  lowBtn.className = "btn lowdata-toggle";
+  function paintLowBtn() {
+    var on = localStorage.getItem("lowData") === "1";
+    document.documentElement.classList.toggle("low-data", on);
+    lowBtn.innerHTML = '<i data-lucide="wifi-off"></i> Low-data: ' + (on ? "ON" : "OFF");
+    if (window.lucide) window.lucide.createIcons();
+  }
+  lowBtn.addEventListener("click", function () {
+    var on = localStorage.getItem("lowData") === "1";
+    localStorage.setItem("lowData", on ? "0" : "1");
+    paintLowBtn();
+  });
+  document.body.appendChild(lowBtn);
+  paintLowBtn();
+
+  // Offline support: cache the app shell/assets with a service worker.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () { /* optional */ });
+  }
+
+  // Scroll reveal: cards/sections fade-slide in as they enter the viewport.
+  // (JS adds the .reveal class itself, so content stays visible without JS.)
+  var revealEls = document.querySelectorAll(".card, .stat-card, .step-card, .photo-grid figure");
+  revealEls = Array.prototype.filter.call(revealEls, function (el) {
+    return !(el.closest && el.closest(".work-results")); // results use fade-only (no transform overlap)
+  });
+  revealEls.forEach(function (el) { el.classList.add("reveal"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("revealed"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("revealed"); });
+  }
+
+  // Page transition: fade/slide the current page out, then navigate.
+  // (Same-page anchors like "See How It Works" still smooth-scroll.)
+  document.querySelectorAll("a[href]").forEach(function (a) {
+    var href = a.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#" || a.target || a.hasAttribute("download")) return;
+    if (/^https?:\/\//i.test(href) && href.indexOf(location.host) === -1) return;
+    a.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      document.body.classList.add("page-exit");
+      setTimeout(function () { window.location.href = a.href; }, 280);
+    });
+  });
+})();

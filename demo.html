@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CropAdvisory — Python Preview</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-mode="api">
+<header class="hero">
+  <span class="hero-eyebrow"><i data-lucide="map-pin"></i> For Filipino Farmers</span>
+  <h1><i data-lucide="wheat"></i> CropAdvisory</h1>
+  <p class="hero-title-sub">Smart Crop Recommendation &amp; Advisory System</p>
+  <p class="hero-desc">Enter your soil, season, and water conditions — CropAdvisory instantly ranks which
+  crops fit your farm best, then guides you with fertilizer, watering, and pest advice from planting to harvest.</p>
+  <div class="hero-buttons">
+    <a class="btn btn-hero" href="#advisory-form">Get Started <i data-lucide="arrow-right"></i></a>
+    <a class="btn btn-hero btn-ghost" href="#how"><i data-lucide="play"></i> See How It Works</a>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,38 C360,92 1080,-12 1440,38 L1440,70 L0,70 Z" fill="#eef5ec"></path></svg>
+</header>
+<nav><a href="demo.html">Home</a><a href="demo.html#advisory-form">Get Advisory</a></nav>
+<main class="wrap">
+  <section class="stats-grid" aria-label="Project statistics">
+    <div class="stat-card"><span class="stat-icon"><i data-lucide="sprout"></i></span><strong>8</strong><small>Core crops with full advisory</small></div>
+    <div class="stat-card"><span class="stat-icon"><i data-lucide="layers"></i></span><strong>22</strong><small>Crops ranked for your soil test</small></div>
+    <div class="stat-card"><span class="stat-icon"><i data-lucide="chart-column"></i></span><strong>2,200</strong><small>Dataset rows analyzed</small></div>
+    <div class="stat-card"><span class="stat-icon"><i data-lucide="trophy"></i></span><strong>99.5%</strong><small>Best ML model (Random Forest)</small></div>
+  </section>
+  <div class="notice">Python preview mode (served by <b>app.py</b>). The main graded version is <b>index.php</b> on XAMPP/MySQL — see README.md. This page uses the same scoring logic and data.</div>
+
+  <div class="work-grid"><div class="work-col">
+  <form id="advisory-form">
+    <h2>Describe your farm</h2>
+    <div class="grid">
+      <div><label for="crop">Crop you plan / are growing</label>
+        <select id="crop" name="crop">
+          <option value="rice">Rice (Palay)</option><option value="corn">Corn (Mais)</option>
+          <option value="tomato">Tomato (Kamatis)</option><option value="banana">Banana (Saging)</option>
+          <option value="mango">Mango (Mangga)</option><option value="coconut">Coconut (Niyog)</option>
+          <option value="eggplant">Eggplant (Talong)</option><option value="okra">Okra</option>
+        </select></div>
+      <div><label for="stage">Growth stage</label>
+        <select id="stage" name="stage">
+          <option value="seedling">Seedling / Early growth</option>
+          <option value="vegetative" selected>Vegetative (leaf growth)</option>
+          <option value="flowering">Flowering</option>
+          <option value="fruiting">Fruiting / Maturity</option>
+        </select></div>
+      <div><label for="soil">Soil type</label>
+        <select id="soil" name="soil">
+          <option value="loamy" selected>Loamy</option><option value="clay">Clay</option>
+          <option value="sandy">Sandy</option><option value="clay_loam">Clay loam</option>
+        </select><p class="hint" id="soil-hint"></p></div>
+      <div><label for="season">Season</label>
+        <select id="season" name="season">
+          <option value="wet">Wet (tag-ulan, Jun-Nov)</option>
+          <option value="dry" selected>Dry (tag-araw, Dec-May)</option>
+          <option value="transition">Transition</option>
+        </select><p class="hint" id="season-hint"></p></div>
+      <div><label for="water">Water availability</label>
+        <select id="water" name="water">
+          <option value="low">Low (rain-fed, no irrigation)</option>
+          <option value="medium" selected>Medium (some irrigation)</option>
+          <option value="high">High (reliable irrigation)</option>
+        </select></div>
+      <div><label for="problem">Current problem</label>
+        <select id="problem" name="problem">
+          <option value="none" selected>None</option><option value="pests">Pest infestation</option>
+          <option value="disease">Disease symptoms</option><option value="yellowing">Yellowing leaves</option>
+          <option value="wilting">Wilting</option><option value="low_yield">Low yield</option>
+        </select></div>
+      <div><label for="area_ha">Farm area (hectares)</label>
+        <input id="area_ha" name="area_ha" type="number" step="0.01" min="0.01" value="1" required></div>
+    </div>
+    <h3><i data-lucide="flask-conical"></i> Soil-test data — for your crop recommendation (22 crops)</h3>
+    <p class="hint">Fill in all 7 soil-test values to get crops ranked for your soil. Example rice-like values: N 90, P 42, K 43, 25°C, 80%, pH 6.5, rainfall 200mm.</p>
+    <div class="weather-row">
+      <div class="grow"><label for="k-city"><i data-lucide="cloud-sun"></i> Your city (weather auto-fill)</label>
+        <input id="k-city" type="text" placeholder="e.g. Lucena, Quezon"></div>
+      <button type="button" class="btn-secondary" id="weather-btn"><i data-lucide="cloud-sun"></i> Use my city weather</button>
+      <button type="button" class="btn-secondary" id="presets-btn"><i data-lucide="flask-conical"></i> Fill sample soil-test values</button>
+    </div>
+    <p class="hint" id="weather-note">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
+    <div class="grid">
+      <div><label for="k-Nitrogen">Nitrogen N (kg/ha)</label><input id="k-Nitrogen" type="number" step="any" min="0" placeholder="e.g. 90"></div>
+      <div><label for="k-phosphorus">Phosphorus P (kg/ha)</label><input id="k-phosphorus" type="number" step="any" min="0" placeholder="e.g. 42"></div>
+      <div><label for="k-potassium">Potassium K (kg/ha)</label><input id="k-potassium" type="number" step="any" min="0" placeholder="e.g. 43"></div>
+      <div><label for="k-temperature">Temperature (°C)</label><input id="k-temperature" type="number" step="any" placeholder="e.g. 25"></div>
+      <div><label for="k-humidity">Humidity (%)</label><input id="k-humidity" type="number" step="any" min="0" max="100" placeholder="e.g. 80"></div>
+      <div><label for="k-ph">Soil pH</label><input id="k-ph" type="number" step="any" min="0" max="14" placeholder="e.g. 6.5"></div>
+      <div><label for="k-rainfall">Rainfall (mm)</label><input id="k-rainfall" type="number" step="any" min="0" placeholder="e.g. 200"></div>
+    </div>
+    <p><button type="submit">Get advisory &amp; crop ranking</button></p>
+  </form>
+
+  </div><div class="work-col work-results">
+  <section class="card empty-result" id="demo-placeholder">
+    <span class="leaf-icon"><i data-lucide="leaf"></i></span>
+    <h2>Your recommended crops will appear here</h2>
+    <p>Fill in your farm details on the left and click <b>“Get advisory &amp; crop ranking”</b> — your best-fit crops and personalized advisory will show up here.</p>
+  </section>
+  <div id="result" aria-live="polite"></div>
+  <div id="kaggle-result" aria-live="polite"></div>
+  </div></div>
+
+  <section class="card">
+    <h2><i data-lucide="brain"></i> Try the Random Forest model</h2>
+    <p class="hint">Fill the soil-test values above, then run the machine-learning model trained on the crop dataset (served by <code>python app.py</code>).</p>
+    <p><button type="button" id="ml-btn"><i data-lucide="brain"></i> Predict crop with Random Forest</button></p>
+    <div id="ml-result" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="how">
+    <h2>How CropAdvisory works</h2>
+    <div class="steps-grid">
+      <div class="step-card"><span class="step-num">1</span><h3><i data-lucide="clipboard-list"></i> Tell us about your farm</h3>
+        <p>Soil type, season, water availability, farm area — plus optional soil-test values (N, P, K, pH, rainfall) if you have them.</p></div>
+      <div class="step-card"><span class="step-num">2</span><h3><i data-lucide="trophy"></i> Get your crop ranking</h3>
+        <p>All crops are scored and ranked from most to least suitable for your exact conditions — no guesswork.</p></div>
+      <div class="step-card"><span class="step-num">3</span><h3><i data-lucide="tractor"></i> Plant with a plan</h3>
+        <p>Follow the fertilizer, watering, and pest/disease advice for your crop's growth stage. Print it and bring it to the field!</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><i data-lucide="wheat"></i> From our fields</h2>
+    <div class="photo-grid">
+      <figure><img src="assets/farmer-field.jpg" alt="A Filipino farmer cultivating a lush green rice field" loading="lazy">
+        <figcaption>A farmer cultivates a lush green rice field in the Philippines.<br><small>Photo: Darell Dave Rodriguez · Pexels</small></figcaption></figure>
+      <figure><img src="assets/farmer-harvest.jpg" alt="A farmer in a conical hat working in a vibrant green rice paddy under sunlight" loading="lazy">
+        <figcaption>A farmer in a conical hat works in a vibrant green rice paddy under the sun.<br><small>Photo: Hong Son · Pexels</small></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Frequently asked questions</h2>
+    <details><summary>Where does the recommendation data come from?</summary>
+      <p>Your recommendation matches your soil-test values (N/P/K, temperature, humidity, pH, rainfall) against per-crop averages from a 2,200-row crop dataset (22 crops) in <code>data/</code>. The detailed advisory for the 8 core crops uses general PhilRice/DA-style agronomy guidance.</p></details>
+    <details><summary>How accurate is it?</summary>
+      <p>On held-out dataset test rows, the nearest-centroid method scored 86.6%. In a comparison experiment (<code>ml_comparison.py</code>), Decision Tree reached 98.9% and Random Forest 99.5% on the same split. Real-world accuracy depends on correct soil-test inputs.</p></details>
+    <details><summary>Do I need a soil test to use CropAdvisory?</summary>
+      <p>The detailed advisory works from soil type, season, and water availability, but the crop recommendation ranking needs soil-test values. Use weather auto-fill and sample presets as a starting point if you have no soil test yet.</p></details>
+    <details><summary>Can this replace advice from our Municipal Agriculturist?</summary>
+      <p>No — CropAdvisory is a helpful guide based on general recommendations. For decisions on your actual farm (especially fertilizer rates and pesticide use), always confirm with your Municipal Agriculture Office / DA and follow product labels.</p></details>
+  </section>
+
+  <section class="card">
+    <h2>Supported crops — click a card to select it</h2>
+    <div class="crop-grid">
+      <div class="card crop-card" data-crop="rice"><span class="crop-icon"><i data-lucide="sprout"></i></span><h3>Rice (Palay)</h3><p class="hint">110-130 days · wet season · high water</p></div>
+      <div class="card crop-card" data-crop="corn"><span class="crop-icon"><i data-lucide="wheat"></i></span><h3>Corn (Mais)</h3><p class="hint">90-120 days · loamy soil</p></div>
+      <div class="card crop-card" data-crop="tomato"><span class="crop-icon"><i data-lucide="cherry"></i></span><h3>Tomato (Kamatis)</h3><p class="hint">70-90 days · dry season best</p></div>
+      <div class="card crop-card" data-crop="banana"><span class="crop-icon"><i data-lucide="banana"></i></span><h3>Banana (Saging)</h3><p class="hint">9-12 months · high water</p></div>
+      <div class="card crop-card" data-crop="mango"><span class="crop-icon"><i data-lucide="citrus"></i></span><h3>Mango (Mangga)</h3><p class="hint">Dry-season flowering · low water</p></div>
+      <div class="card crop-card" data-crop="coconut"><span class="crop-icon"><i data-lucide="tree-palm"></i></span><h3>Coconut (Niyog)</h3><p class="hint">Perennial · sandy-tolerant</p></div>
+      <div class="card crop-card" data-crop="eggplant"><span class="crop-icon"><i data-lucide="bean"></i></span><h3>Eggplant (Talong)</h3><p class="hint">60-80 days · dry season best</p></div>
+      <div class="card crop-card" data-crop="okra"><span class="crop-icon"><i data-lucide="leafy-green"></i></span><h3>Okra</h3><p class="hint">45-60 days · warm months</p></div>
+    </div>
+  </section>
+</main>
+<footer><strong><i data-lucide="wheat"></i> CROPADVISORY</strong></footer>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
