@@ -22,7 +22,7 @@ $rainWord = static fn(float $v): string => $v >= 150 ? 'High rain' : ($v >= 90 ?
 <title>Crop Field Guide — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -63,8 +63,8 @@ $rainWord = static fn(float $v): string => $v >= 150 ? 'High rain' : ($v >= 90 ?
 </div>
 
 <section class="card">
-  <h2>Also in the soil-test matcher</h2>
-  <p class="hint mb-0">The soil-test section on the advisory form compares your values with 22 crops from a 2,200-row crop dataset. Each card sums up the conditions that crop prefers — the words are plain language, the number is the rounded dataset average.</p>
+  <h2>Also in the Soil test tool</h2>
+  <p class="hint mb-0">The Soil test tool compares your values with 22 crops from a 2,200-row crop dataset. Each card sums up the conditions that crop prefers — the words are plain language, the number is the rounded dataset average.</p>
   <div class="guide-mini-grid">
   <?php foreach ($profiles['crops'] as $label => $p): $m = $p['mean']; ?>
     <article class="guide-mini">
@@ -81,6 +81,6 @@ $rainWord = static fn(float $v): string => $v >= 150 ? 'High rain' : ($v >= 90 ?
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

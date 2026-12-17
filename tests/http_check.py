@@ -203,6 +203,26 @@ def main():
     else:
         check("other account gets 'Record not found'", False, "no record created to test")
 
+    # 3b. Soil-test tool lives on its own page (not inside the advisory form)
+    _, st_page = get(follow, "/soiltest.php")
+    check("soiltest page loads with weather button and form",
+          'id="weather-btn"' in st_page and 'id="k-city"' in st_page and "Rank 22 crops" in st_page)
+    st_token = csrf_from(st_page)
+    st_data = {"csrf_token": st_token, "Nitrogen": "80", "phosphorus": "40", "potassium": "40",
+               "temperature": "26", "humidity": "78", "ph": "6.5", "rainfall": "160"}
+    st_code, _, st_html = post_raw(raw, "/soiltest.php", st_data)
+    st_rows = len(re.findall(r'class="bar-row"', st_html))
+    check("soiltest POST returns top match + 22 bars",
+          st_code == 200 and "Top match for your soil" in st_html and st_rows == 22, f"{st_code} rows={st_rows}")
+    st_bad = dict(st_data)
+    st_bad["humidity"] = "150"
+    _, _, st_bad_html = post_raw(raw, "/soiltest.php", st_bad)
+    check("soiltest invalid humidity shows field error",
+          'class="field-error"' in st_bad_html and "Top match for your soil" not in st_bad_html)
+    _, app_now = get(follow, "/app.php")
+    check("advisory form no longer carries soil-test fields",
+          'name="Nitrogen"' not in app_now and 'id="weather-btn"' not in app_now and 'href="soiltest.php"' in app_now)
+
     # 4. Diagnosis photo upload -> stored in DB -> photo.php serves it to owner only
     diag_id = None
     temp_user = "phototest_" + uuid.uuid4().hex[:8]

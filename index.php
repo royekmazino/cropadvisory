@@ -13,7 +13,7 @@ $loggedIn = is_logged_in();
 <meta name="description" content="Tell CropAdvisory your soil, season, water and area. It ranks the crops that fit your farm and works out the fertilizer for your crop stage.">
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body class="landing">
 <header class="topbar" id="top">
@@ -62,12 +62,12 @@ $loggedIn = is_logged_in();
         <div class="step">
           <span class="step-no">01</span>
           <h3>Describe your farm</h3>
-          <p>Choose your crop, growth stage, soil, season, water supply and area. Add a saved farm, your city weather or soil-test values when you have them.</p>
+          <p>Choose your crop, growth stage, soil, season, water supply and area. Add a saved farm when you have one.</p>
         </div>
         <div class="step">
           <span class="step-no">02</span>
           <h3>Get your ranking</h3>
-          <p>All 8 core crops are scored on soil 35%, season 35% and water 30%. With 7 soil-test values, another 22 crops are ranked by nearest match.</p>
+          <p>All 8 core crops are scored on soil 35%, season 35% and water 30%, with a stage-by-stage fertilizer plan.</p>
         </div>
         <div class="step">
           <span class="step-no">03</span>
@@ -84,6 +84,7 @@ $loggedIn = is_logged_in();
       <p class="section-lede">Your account keeps your farms, plans and notes together — on the phone you bring to the field.</p>
       <div class="tools">
         <div class="tool"><span class="tool-icon"><i data-lucide="calendar-days" aria-hidden="true"></i></span><div><h3>Planting calendar</h3><p>Indicative planting months for the core crops.</p></div></div>
+        <div class="tool"><span class="tool-icon"><i data-lucide="flask-conical" aria-hidden="true"></i></span><div><h3>Soil test match</h3><p>Enter 7 soil-test values, or fill weather from your city, and rank 22 crops.</p></div></div>
         <div class="tool"><span class="tool-icon"><i data-lucide="book-open" aria-hidden="true"></i></span><div><h3>Crop field guide</h3><p>What each crop needs, when to plant it and what to watch for.</p></div></div>
         <div class="tool"><span class="tool-icon"><i data-lucide="clipboard-list" aria-hidden="true"></i></span><div><h3>Growth tracker</h3><p>Log activities and see expected harvest dates.</p></div></div>
         <div class="tool"><span class="tool-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span><div><h3>Diagnose a leaf</h3><p>Upload a photo and tick symptoms for a likely cause.</p></div></div>
@@ -118,6 +119,6 @@ $loggedIn = is_logged_in();
   <div class="landing-lowdata" id="lowdata-slot"></div>
 </footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

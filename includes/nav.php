@@ -34,6 +34,7 @@ $navGroups = [
     'Field tools' => [
         ['calendar.php', 'calendar-days', 'nav_calendar'],
         ['library.php', 'book-open', 'nav_library'],
+        ['soiltest.php', 'flask-conical', 'nav_soil'],
         ['diagnose.php', 'stethoscope', 'nav_diagnose'],
     ],
     'Account' => [

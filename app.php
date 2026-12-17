@@ -34,9 +34,6 @@ $errors = [];
 $fieldErrors = [];
 $result = null;
 $savedId = null;
-$kaggleRanking = null;
-$kaggleValues = ['Nitrogen' => '', 'phosphorus' => '', 'potassium' => '', 'temperature' => '',
-                 'humidity' => '', 'ph' => '', 'rainfall' => ''];
 $selectedFarm = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -53,22 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $location[$lf] = mb_substr(trim((string)($_POST[$lf] ?? $location[$lf])), 0, 80);
         }
         $selectedFarm = (string)($_POST['farm_id'] ?? '');
-
-        // Optional Kaggle soil-test recommender (independent of the main form).
-        $kaggleProvided = false;
-        foreach (array_keys($kaggleValues) as $f) {
-            $kaggleValues[$f] = trim((string)($_POST[$f] ?? ''));
-            if ($kaggleValues[$f] !== '') $kaggleProvided = true;
-        }
-        if ($kaggleProvided) {
-            $kv = validate_kaggle_input($_POST);
-            if ($kv['ok']) {
-                $kaggleRanking = kaggle_rank_crops($kv['data']);
-            } else {
-                $errors = array_merge($errors, $kv['errors']);
-                $fieldErrors = array_merge($fieldErrors, $kv['field_errors']);
-            }
-        }
 
         if ($v['ok']) {
             $result = build_advisory($v['data']);
@@ -111,9 +92,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 'Harvest approaching: ' . $result['crop']['name'],
                                 'Expected harvest around ' . $expHarvest . '. Prepare tools and market plans.',
                                 (new DateTimeImmutable($expHarvest))->modify('-7 days')->format('Y-m-d'));
-                        }
-                        if ($kaggleRanking !== null) {
-                            $_SESSION['kaggle_by_record'][$savedId] = $kaggleRanking;
                         }
                         set_flash('ok', 'Saved as advisory record #' . $savedId . '.');
                         header('Location: app.php?record=' . $savedId . '#results');
@@ -159,10 +137,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'season' => $row['season'], 'water' => $row['water_availability'],
                     'problem' => $row['problem'], 'area_ha' => (float)$row['area_ha'],
                 ]);
-                if (!empty($_SESSION['kaggle_by_record'][$savedId])) {
-                    $kaggleRanking = $_SESSION['kaggle_by_record'][$savedId];
-                    unset($_SESSION['kaggle_by_record'][$savedId]);
-                }
             }
         } catch (PDOException $e) {
             error_log('CropAdvisory record load failed: ' . $e->getMessage());
@@ -172,15 +146,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $flashes = pull_flashes();
 
-$fieldIds = [
-    'Nitrogen' => 'k-Nitrogen', 'phosphorus' => 'k-phosphorus', 'potassium' => 'k-potassium',
-    'temperature' => 'k-temperature', 'humidity' => 'k-humidity', 'ph' => 'k-ph', 'rainfall' => 'k-rainfall',
-];
 $fieldLabels = [
     'farmer_name' => 'Farmer name', 'crop' => 'Crop', 'stage' => 'Growth stage', 'soil' => 'Soil type',
     'season' => 'Season', 'water' => 'Water availability', 'problem' => 'Current problem', 'area_ha' => 'Farm area',
-    'Nitrogen' => 'Nitrogen', 'phosphorus' => 'Phosphorus', 'potassium' => 'Potassium',
-    'temperature' => 'Temperature', 'humidity' => 'Humidity', 'ph' => 'Soil pH', 'rainfall' => 'Rainfall',
 ];
 $errAttr = static function (string $key) use ($fieldErrors): string {
     return empty($fieldErrors[$key]) ? '' : ' aria-invalid="true" aria-describedby="err-' . $key . '"';
@@ -189,10 +157,6 @@ $errMsg = static function (string $key) use ($fieldErrors): string {
     if (empty($fieldErrors[$key])) return '';
     return '<p class="field-error" id="err-' . h($key) . '">' . h(implode(' ', $fieldErrors[$key])) . '</p>';
 };
-$soilTestOpen = false;
-foreach (array_keys($fieldIds) as $kf) {
-    if (!empty($fieldErrors[$kf])) { $soilTestOpen = true; break; }
-}
 $areaText = $result !== null
     ? rtrim(rtrim(number_format((float)($result['input']['area_ha'] ?? 1), 2, '.', ''), '0'), '.')
     : '';
@@ -205,7 +169,7 @@ $areaText = $result !== null
 <title>Get an advisory — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -331,30 +295,6 @@ $areaText = $result !== null
           </div>
         </section>
 
-        <details class="panel"<?= $soilTestOpen ? ' open' : '' ?>>
-          <summary><i data-lucide="flask-conical" aria-hidden="true"></i> Soil-test data <span class="opt">Optional · ranks 22 crops</span><i data-lucide="chevron-down" class="chev" aria-hidden="true"></i></summary>
-          <div class="panel-body">
-            <p class="hint mt-0">Fill in all 7 values to rank 22 crops for your soil. No soil test yet? Use your city weather for temperature, humidity and rainfall, and fill sample values for the rest.</p>
-            <div class="weather-row">
-              <div class="grow"><label for="k-city">Your city (for weather auto-fill)</label>
-                <input id="k-city" type="text" placeholder="e.g. Lucena, Quezon" value="<?= h($location['city'] ?: ($currentUser['city'] ?? '')) ?>"></div>
-              <button type="button" class="btn-secondary btn-sm" id="weather-btn"><i data-lucide="cloud-sun" aria-hidden="true"></i> Use city weather</button>
-              <button type="button" class="btn-secondary btn-sm" id="presets-btn"><i data-lucide="flask-conical" aria-hidden="true"></i> Fill sample values</button>
-            </div>
-            <p class="hint" id="weather-note" aria-live="polite">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
-            <div class="weather-picks" id="weather-picks" hidden></div>
-            <div class="grid mt-12">
-              <div><label for="k-Nitrogen">Nitrogen N (kg/ha)</label><input id="k-Nitrogen" name="Nitrogen" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['Nitrogen']) ?>" placeholder="e.g. 90"<?= $errAttr('Nitrogen') ?>><?= $errMsg('Nitrogen') ?></div>
-              <div><label for="k-phosphorus">Phosphorus P (kg/ha)</label><input id="k-phosphorus" name="phosphorus" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['phosphorus']) ?>" placeholder="e.g. 42"<?= $errAttr('phosphorus') ?>><?= $errMsg('phosphorus') ?></div>
-              <div><label for="k-potassium">Potassium K (kg/ha)</label><input id="k-potassium" name="potassium" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['potassium']) ?>" placeholder="e.g. 43"<?= $errAttr('potassium') ?>><?= $errMsg('potassium') ?></div>
-              <div><label for="k-temperature">Temperature (°C)</label><input id="k-temperature" name="temperature" type="number" step="any" min="-10" max="60" inputmode="decimal" value="<?= h($kaggleValues['temperature']) ?>" placeholder="e.g. 25"<?= $errAttr('temperature') ?>><?= $errMsg('temperature') ?></div>
-              <div><label for="k-humidity">Humidity (%)</label><input id="k-humidity" name="humidity" type="number" step="any" min="0" max="100" inputmode="decimal" value="<?= h($kaggleValues['humidity']) ?>" placeholder="e.g. 80"<?= $errAttr('humidity') ?>><?= $errMsg('humidity') ?></div>
-              <div><label for="k-ph">Soil pH</label><input id="k-ph" name="ph" type="number" step="any" min="0" max="14" inputmode="decimal" value="<?= h($kaggleValues['ph']) ?>" placeholder="e.g. 6.5"<?= $errAttr('ph') ?>><?= $errMsg('ph') ?></div>
-              <div><label for="k-rainfall">Rainfall (mm)</label><input id="k-rainfall" name="rainfall" type="number" step="any" min="0" max="2000" inputmode="decimal" value="<?= h($kaggleValues['rainfall']) ?>" placeholder="e.g. 200"<?= $errAttr('rainfall') ?>><?= $errMsg('rainfall') ?></div>
-            </div>
-          </div>
-        </details>
-
         <div class="form-actions">
           <button type="submit" class="btn-block btn-lg">Get my advisory <i data-lucide="arrow-right" aria-hidden="true"></i></button>
         </div>
@@ -362,22 +302,6 @@ $areaText = $result !== null
     </div>
 
     <div class="work-col work-results">
-      <?php if ($kaggleRanking !== null): ?>
-        <section class="card kaggle-card">
-          <h2><i data-lucide="flask-conical" aria-hidden="true"></i> Soil-test match — 22 crops</h2>
-          <div class="top-pick"><i data-lucide="trophy" aria-hidden="true"></i> <span><b>Top match for your soil:</b> <?= h(ucfirst($kaggleRanking[0]['label'])) ?> — <?= h($kaggleRanking[0]['score']) ?></span></div>
-          <p class="hint mb-10">Matched against per-crop averages from the 2,200-row crop dataset using N/P/K, temperature, humidity, pH and rainfall. Score = 100 / (1 + standardized distance).</p>
-          <?php foreach ($kaggleRanking as $i => $r): ?>
-            <div class="bar-row">
-              <span><?= h(ucfirst($r['label'])) ?></span>
-              <span class="bar-track"><span class="bar-fill<?= $i === 0 ? ' top' : '' ?>" style="display:block;width:<?= h((string)(int)round($r['score'])) ?>%"></span></span>
-              <span><?= h($r['score']) ?></span>
-            </div>
-          <?php endforeach; ?>
-          <p class="hint">Detailed advice below covers the 8 core crops; for others use this ranking as a starting point and consult your Municipal Agriculture Office.</p>
-        </section>
-      <?php endif; ?>
-
       <?php if ($result !== null): ?>
         <section class="card result-card" id="results" tabindex="-1" aria-labelledby="results-title">
           <div class="result-head">
@@ -442,10 +366,11 @@ $areaText = $result !== null
                 <a class="btn btn-secondary" href="detail.php?id=<?= h($savedId) ?>">View saved record</a>
               <?php endif; ?>
               <a class="btn btn-secondary" href="app.php">New advisory</a>
+              <a class="btn btn-secondary" href="soiltest.php"><i data-lucide="flask-conical" aria-hidden="true"></i> Soil-test match</a>
             </div>
           </div>
         </section>
-      <?php elseif ($kaggleRanking === null): ?>
+      <?php else: ?>
         <section class="card empty-result">
           <span class="empty-icon"><i data-lucide="leaf" aria-hidden="true"></i></span>
           <h2><?= h(t('empty_result_heading')) ?></h2>
@@ -456,6 +381,6 @@ $areaText = $result !== null
   </div>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

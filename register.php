@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title>Create account — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body class="landing auth-page">
 <?php require __DIR__ . '/includes/hero_bg.php'; ?>
@@ -102,6 +102,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <footer>CropAdvisory · ICS106 Web Systems and Technologies project</footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
