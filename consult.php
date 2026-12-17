@@ -61,11 +61,16 @@ if ($pdo !== null) {
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Expert Consultation — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
+<title>Expert Consultation — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="app.css"></head>
 <body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="messages-square"></i> <?= h(t('nav_consult')) ?></p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
+<div class="page-head">
+  <h1>Consultation</h1>
+  <p class="hint">Message an agriculturist or specialist and follow replies here.</p>
+</div>
   <?php foreach ($errors as $e): ?><div class="error"><?= h($e) ?></div><?php endforeach; ?>
   <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
 

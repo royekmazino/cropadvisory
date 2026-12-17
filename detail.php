@@ -40,12 +40,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $row !== null && $pdo !== null) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Advisory Record — CropAdvisory</title>
+<meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p>Advisory record detail</p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
+<div class="page-head">
+  <h1>Advisory record</h1>
+  <p class="hint">Saved advisory details, notes, and status.</p>
+</div>
 <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
 
 <?php if ($pdo === null): ?>

@@ -58,11 +58,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Account — CropAdvisory</title>
+<meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p>Create your farmer account — it is saved permanently in the database</p></header>
-<nav><a href="index.php"><i data-lucide="house"></i> Home</a><a href="login.php">Login</a></nav>
+<body class="auth-page">
+<header class="masthead"><div class="landing-wrap masthead-inner"><a class="brand" href="index.php">CropAdvisory</a><div class="masthead-right"><a class="btn btn-sm btn-secondary" href="index.php">Home</a><a class="btn btn-sm" href="login.php">Login</a></div></div></header>
 <main id="main" class="wrap"><div class="auth-wrap">
   <?php foreach ($errors as $err): ?><div class="error"><?= h($err) ?></div><?php endforeach; ?>
   <form id="register-form" method="post" action="register.php">

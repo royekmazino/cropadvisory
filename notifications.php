@@ -33,11 +33,16 @@ $today = date('Y-m-d');
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Notifications — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
+<title>Notifications — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="app.css"></head>
 <body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="bell"></i> <?= h(t('nav_notifications')) ?> &amp; reminders</p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
+<div class="page-head">
+  <h1>Notifications & reminders</h1>
+  <p class="hint">Follow-up and harvest reminders from your advisories and logs.</p>
+</div>
   <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
   <div class="notice"><i data-lucide="info"></i> In-app reminders are active. <strong>SMS</strong> delivery is ready to wire to a provider (your mobile number is stored in <a href="settings.php">Settings</a>) but needs an SMS provider account/credits — not enabled in this prototype.</div>
 

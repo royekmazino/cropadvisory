@@ -57,11 +57,16 @@ if ($pdo !== null) {
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Growth Tracker — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
+<title>Growth Tracker — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="app.css"></head>
 <body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="clipboard-list"></i> <?= h(t('nav_tracker')) ?></p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
+<div class="page-head">
+  <h1>Growth tracker</h1>
+  <p class="hint">Log farm activities and keep expected harvest dates in view.</p>
+</div>
   <?php foreach ($errors as $e): ?><div class="error"><?= h($e) ?></div><?php endforeach; ?>
   <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
 

@@ -29,11 +29,16 @@ $maxCity = $byCity ? max(array_column($byCity, 'n')) : 1;
 <!DOCTYPE html>
 <html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin / MAO — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
+<title>Admin / MAO — CropAdvisory</title><meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="app.css"></head>
 <body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="shield"></i> <?= h(t('nav_admin')) ?> — Municipal Agriculture Office view</p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
+<div class="page-head">
+  <h1>Admin / Municipal Agriculture Office</h1>
+  <p class="hint">Counts, advisories by city, and registered accounts.</p>
+</div>
   <section class="stats-grid">
     <div class="stat-card"><span class="stat-icon"><i data-lucide="users"></i></span><strong><?= h((string)$usersTotal) ?></strong><small>Registered farmers</small></div>
     <div class="stat-card"><span class="stat-icon"><i data-lucide="save"></i></span><strong><?= h((string)$recordsTotal) ?></strong><small>All saved advisories</small></div>

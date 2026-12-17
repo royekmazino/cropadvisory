@@ -42,11 +42,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login — CropAdvisory</title>
+<meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p>Login to your account</p></header>
-<nav><a href="index.php"><i data-lucide="house"></i> Home</a><a href="register.php">Create Account</a></nav>
+<body class="auth-page">
+<header class="masthead"><div class="landing-wrap masthead-inner"><a class="brand" href="index.php">CropAdvisory</a><div class="masthead-right"><a class="btn btn-sm btn-secondary" href="index.php">Home</a><a class="btn btn-sm" href="register.php">Create Account</a></div></div></header>
 <main id="main" class="wrap"><div class="auth-wrap">
   <?php if ($error !== ''): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
   <form method="post" action="login.php">

@@ -67,12 +67,17 @@ if ($pdo !== null) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saved Advisories — CropAdvisory</title>
+<meta name="theme-color" content="#0e4a2f">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p>Saved advisory records (MySQL)</p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
 <main id="main" class="wrap">
+<div class="page-head">
+  <h1>Saved advisories</h1>
+  <p class="hint">Search, review, and manage your saved advisory records.</p>
+</div>
 <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
 <?php if ($pdo === null): ?>
   <div class="notice">Database not connected. Start XAMPP (MySQL), import database.sql, and configure includes/config.php — see README.md.</div>
