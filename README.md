@@ -90,7 +90,7 @@ equivalent — same `config.php` works unchanged under XAMPP.)
 - **Languages:** EN / Tagalog / Bisaya switcher in the nav (?lang=tl / ?lang=ceb, cookie-persisted; interface chrome translated, detailed agronomy text stays English).
 - **Offline/low-data:** service worker (`sw.js`) caches the app shell; *Low-data* toggle (bottom-right) hides photos for weak connections.
 
-Local staff/demo accounts on this PC: `demo/demo1234` (farmer), `tech/tech1234` (technician), `admin/admin1234` (admin) — change/disable before any public deployment. For existing databases, apply `database_features.sql` once (fresh installs use `database.sql`).
+Local/hosted demo account: `demo/demo1234` (farmer) - every account is a farmer account; the system answers the farmer directly (no admin/technician pages). For existing databases, apply `database_features.sql` once (fresh installs use `database.sql`).
 
 ## Kaggle dataset (integrated data)
 
