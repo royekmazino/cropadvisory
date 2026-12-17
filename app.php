@@ -205,7 +205,7 @@ $areaText = $result !== null
 <title>Get an advisory — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -327,23 +327,9 @@ $areaText = $result !== null
                   <?= h($f['name']) ?><?= $f['city'] !== '' ? ' — ' . h($f['city']) : '' ?></option>
               <?php endforeach; ?>
             </select>
-            <p class="hint"><a href="farms.php">Manage your farms</a> — choosing a farm fills soil, season, water, area and location.</p>
+            <p class="hint"><a href="farms.php">Manage your farms</a> — choosing a farm fills soil, season, water and area.</p>
           </div>
         </section>
-
-        <details class="panel">
-          <summary><i data-lucide="map-pin" aria-hidden="true"></i> Farm location <span class="opt">Optional</span><i data-lucide="chevron-down" class="chev" aria-hidden="true"></i></summary>
-          <div class="panel-body">
-            <div class="grid">
-              <div><label for="province"><?= h(t('province')) ?></label>
-                <input id="province" name="province" type="text" maxlength="80" value="<?= h($location['province']) ?>" placeholder="e.g. Quezon"></div>
-              <div><label for="city"><?= h(t('city')) ?></label>
-                <input id="city" name="city" type="text" maxlength="80" value="<?= h($location['city']) ?>" placeholder="e.g. Lucena"></div>
-              <div><label for="barangay"><?= h(t('barangay')) ?></label>
-                <input id="barangay" name="barangay" type="text" maxlength="80" value="<?= h($location['barangay']) ?>" placeholder="e.g. Mayao Crossing"></div>
-            </div>
-          </div>
-        </details>
 
         <details class="panel"<?= $soilTestOpen ? ' open' : '' ?>>
           <summary><i data-lucide="flask-conical" aria-hidden="true"></i> Soil-test data <span class="opt">Optional · ranks 22 crops</span><i data-lucide="chevron-down" class="chev" aria-hidden="true"></i></summary>
@@ -470,6 +456,6 @@ $areaText = $result !== null
   </div>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

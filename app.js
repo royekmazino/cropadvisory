@@ -215,7 +215,7 @@
     out.scrollIntoView({ behavior: "smooth" });
   }
 
-  // Saved-farm preset: selecting a farm fills soil/season/water/area/location.
+  // Saved-farm preset: selecting a farm fills soil/season/water/area.
   var farmSel = document.getElementById("farm_id");
   if (farmSel) {
     farmSel.addEventListener("change", function () {
@@ -224,7 +224,6 @@
       function setVal(id, v) { var el = document.getElementById(id); if (el && v) el.value = v; }
       setVal("soil", o.dataset.soil); setVal("season", o.dataset.season);
       setVal("water", o.dataset.water); setVal("area_ha", o.dataset.area);
-      setVal("province", o.dataset.province); setVal("city", o.dataset.city); setVal("barangay", o.dataset.barangay);
       updateHints();
     });
   }

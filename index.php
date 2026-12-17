@@ -13,7 +13,7 @@ $loggedIn = is_logged_in();
 <meta name="description" content="Tell CropAdvisory your soil, season, water and area. It ranks the crops that fit your farm and works out the fertilizer for your crop stage.">
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body class="landing">
 <header class="topbar" id="top">
@@ -120,6 +120,6 @@ $loggedIn = is_logged_in();
   <div class="landing-lowdata" id="lowdata-slot"></div>
 </footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
