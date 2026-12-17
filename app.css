@@ -499,7 +499,56 @@ footer{text-align:center;color:var(--faint);font-size:.8rem;padding:18px 16px 28
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
   .hero-video{display:none!important}
+  main{animation:none!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  .reveal-ready [data-reveal] > *{opacity:1!important;transform:none!important;transition:none!important}
+  .cursor-dot{display:none!important}
 }
+
+/* ---------- Motion: hover polish, page transitions, reveal, landing cursor ---------- */
+a{transition:color .12s ease}
+.brand .brand-mark{transition:transform .2s ease}
+.brand:hover .brand-mark{transform:rotate(-4deg)}
+.side-link svg.lucide{transition:color .14s ease,transform .14s ease}
+.side-link:hover svg.lucide{transform:translateX(2px)}
+.side-logout,.top-login,.top-links > a.top-link,.lowdata-toggle,.hero-pause,.btn,.btn-hero-primary,.btn-hero-secondary{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+button:hover,.btn:hover{box-shadow:0 8px 18px -12px rgba(15,42,27,.5)}
+.btn-hero-primary:hover{box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
+tbody tr td{transition:background-color .12s ease}
+label{transition:color .15s ease}
+div:focus-within > label{color:var(--green)}
+.panel > summary,.simple-details > summary,.advice-block > summary{transition:color .14s ease}
+.panel > summary:hover,.simple-details > summary:hover,.advice-block > summary:hover{color:var(--green)}
+
+/* Page-to-page view transitions (cross-document, progressive enhancement) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .18s cubic-bezier(.2,.7,.2,1) both}
+::view-transition-new(root){animation:vt-in .24s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes page-enter{from{opacity:0}to{opacity:1}}
+@supports not (view-transition-name: none){main{animation:page-enter .16s ease-out both}}
+
+/* Landing page: sprout cursor + "pollen" follower dot (desktop, fine pointer only) */
+:root{--cursor-sprout:url('assets/cursor.png') 3 2,url('assets/cursor.svg') 3 2,auto}
+@media(hover:hover) and (pointer:fine) and (min-width:1024px){
+  body.landing,body.landing a,body.landing button{cursor:var(--cursor-sprout)}
+}
+.cursor-dot{position:fixed;left:0;top:0;z-index:90;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid transparent;background:rgba(255,201,60,.92);box-shadow:0 0 14px rgba(255,201,60,.55);pointer-events:none;opacity:0;transform:translate3d(-100px,-100px,0);will-change:transform;transition:width .18s ease,height .18s ease,margin .18s ease,opacity .22s ease,background-color .18s ease,border-color .18s ease}
+.cursor-dot.is-visible{opacity:1}
+.cursor-dot.is-active{width:36px;height:36px;margin:-18px 0 0 -18px;background:rgba(255,201,60,.12);border-color:rgba(255,201,60,.9);box-shadow:none}
+.cursor-dot::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid rgba(255,201,60,.85);opacity:0;transform:scale(.7);pointer-events:none}
+.cursor-dot.is-pulse::after{animation:cursor-pulse .46s ease-out}
+@keyframes cursor-pulse{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+.low-data .cursor-dot{display:none!important}
+
+/* Landing scroll reveal (one-time, progressive enhancement) */
+.reveal-ready [data-reveal] > *{opacity:0;transform:translateY(14px);transition:opacity .46s cubic-bezier(.2,.7,.2,1),transform .46s cubic-bezier(.2,.7,.2,1)}
+.reveal-ready [data-reveal].is-revealed > *{opacity:1;transform:none}
+.reveal-ready [data-reveal].is-revealed > *:nth-child(2){transition-delay:.07s}
+.reveal-ready [data-reveal].is-revealed > *:nth-child(3){transition-delay:.14s}
+.reveal-ready [data-reveal].is-revealed > *:nth-child(4){transition-delay:.21s}
+.low-data .reveal-ready [data-reveal] > *{opacity:1!important;transform:none!important;transition:none!important}
 
 /* ---------- Print ---------- */
 @media print{

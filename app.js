@@ -425,6 +425,66 @@
     heroPlay();
   }
 
+  // ---- Landing scroll reveal (one-time, motion allowed only) ----
+  var revealEls = document.querySelectorAll("[data-reveal]");
+  var motionAllowed = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    && !(navigator.connection && navigator.connection.saveData);
+  if (revealEls.length && "IntersectionObserver" in window && motionAllowed && localStorage.getItem("lowData") !== "1") {
+    document.documentElement.classList.add("reveal-ready");
+    var revealObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("is-revealed");
+          revealObs.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    revealEls.forEach(function (el) { revealObs.observe(el); });
+  }
+
+  // ---- Landing sprout cursor follower ("pollen" dot): desktop fine pointer only ----
+  if (document.body.classList.contains("landing") && motionAllowed
+      && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      && window.innerWidth >= 1024) {
+    var dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    dot.setAttribute("aria-hidden", "true");
+    document.body.appendChild(dot);
+    var dotX = -100, dotY = -100, curX = -100, curY = -100, dotRaf = null, dotShown = false;
+    function dotEnabled() { return localStorage.getItem("lowData") !== "1"; }
+    function dotFrame() {
+      curX += (dotX - curX) * 0.2;
+      curY += (dotY - curY) * 0.2;
+      dot.style.transform = "translate3d(" + curX.toFixed(1) + "px," + curY.toFixed(1) + "px,0)";
+      if (Math.abs(dotX - curX) > 0.4 || Math.abs(dotY - curY) > 0.4) {
+        dotRaf = window.requestAnimationFrame(dotFrame);
+      } else {
+        dotRaf = null;
+      }
+    }
+    function dotKick() { if (dotRaf === null) dotRaf = window.requestAnimationFrame(dotFrame); }
+    document.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (!dotEnabled()) { dot.classList.remove("is-visible"); return; }
+      dotX = e.clientX; dotY = e.clientY;
+      if (!dotShown) { curX = dotX; curY = dotY; dotShown = true; }
+      dot.classList.add("is-visible");
+      var t = e.target;
+      dot.classList.toggle("is-active", !!(t && t.closest && t.closest("a, button")));
+      dotKick();
+    }, { passive: true });
+    document.addEventListener("pointerdown", function (e) {
+      if ((e.pointerType && e.pointerType !== "mouse") || !dotEnabled()) return;
+      dot.classList.remove("is-pulse");
+      void dot.offsetWidth; // restart the ring pulse
+      dot.classList.add("is-pulse");
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", function () { dot.classList.remove("is-visible"); });
+    document.addEventListener("cropadvisory:lowdata", function () {
+      if (!dotEnabled()) dot.classList.remove("is-visible");
+    });
+  }
+
   // Offline support: cache the app shell/assets with a service worker.
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () { /* optional */ });

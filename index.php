@@ -13,7 +13,7 @@ $loggedIn = is_logged_in();
 <meta name="description" content="Tell CropAdvisory your soil, season, water and area. It ranks the crops that fit your farm and works out the fertilizer for your crop stage.">
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 </head>
 <body class="landing">
 <header class="topbar" id="top">
@@ -58,7 +58,7 @@ $loggedIn = is_logged_in();
   </section>
 
   <section class="landing-section" id="how">
-    <div class="landing-inner">
+    <div class="landing-inner" data-reveal>
       <h2>How CropAdvisory works</h2>
       <p class="section-lede">Three steps from your farm details to a plan you can save, print and follow.</p>
       <div class="steps">
@@ -82,7 +82,7 @@ $loggedIn = is_logged_in();
   </section>
 
   <section class="landing-section" id="tools">
-    <div class="landing-inner">
+    <div class="landing-inner" data-reveal>
       <h2>Everything else the season needs</h2>
       <p class="section-lede">Your account keeps your farms, plans and notes together — on the phone you bring to the field.</p>
       <div class="tools">
@@ -97,7 +97,7 @@ $loggedIn = is_logged_in();
   </section>
 
   <section class="landing-section crops" id="crops">
-    <div class="landing-inner">
+    <div class="landing-inner" data-reveal>
       <h2>Core crops with full advice</h2>
       <div class="crop-tags">
         <?php foreach (crop_catalog() as $c): ?>
@@ -125,6 +125,6 @@ $loggedIn = is_logged_in();
   <div class="landing-lowdata" id="lowdata-slot"></div>
 </footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
