@@ -326,6 +326,7 @@
     document.documentElement.classList.toggle("low-data", on);
     lowBtn.innerHTML = '<i data-lucide="wifi-off" aria-hidden="true"></i> Low-data: ' + (on ? "ON" : "OFF");
     if (window.lucide) window.lucide.createIcons();
+    document.dispatchEvent(new Event("cropadvisory:lowdata"));
   }
   lowBtn.addEventListener("click", function () {
     var on = localStorage.getItem("lowData") === "1";
@@ -340,6 +341,89 @@
     document.body.appendChild(lowBtn);
   }
   paintLowBtn();
+
+  // ---- Landing hero background video: rotate clips, with fallbacks ----
+  var heroVideo = document.getElementById("hero-video");
+  var heroPause = document.getElementById("hero-pause");
+  if (heroVideo) {
+    var heroClips = [];
+    try { heroClips = JSON.parse(heroVideo.getAttribute("data-clips") || "[]"); } catch (e) { heroClips = []; }
+    var heroReduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var heroSaveData = !!(navigator.connection && navigator.connection.saveData);
+    var heroIndex = 0;
+    var heroPausedByUser = false;
+    var heroFails = 0;
+    var heroSwitching = false;
+
+    function heroAllowed() {
+      return !heroReduce && !heroSaveData && localStorage.getItem("lowData") !== "1"
+        && !heroPausedByUser && heroClips.length > 0;
+    }
+    function heroFade(on) { heroVideo.classList.toggle("is-fading", on); }
+    function heroButton(playing) {
+      if (!heroPause) return;
+      heroPause.hidden = false;
+      heroPause.setAttribute("aria-label", playing ? "Pause background video" : "Play background video");
+      heroPause.innerHTML = '<i data-lucide="' + (playing ? "pause" : "play") + '" aria-hidden="true"></i>';
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function heroPlay() {
+      if (!heroAllowed()) return;
+      heroVideo.play().then(function () {
+        heroButton(true);
+      }).catch(function () { /* autoplay blocked: poster stays visible */ });
+    }
+    function heroNext() {
+      if (heroSwitching || !heroAllowed()) return;
+      heroSwitching = true;
+      heroIndex = (heroIndex + 1) % heroClips.length;
+      heroFade(true);
+      window.setTimeout(function () {
+        heroVideo.src = heroClips[heroIndex];
+        heroVideo.load();
+        heroVideo.play().then(function () { heroFade(false); }).catch(function () { heroFade(false); });
+        window.setTimeout(function () { heroFade(false); }, 1400);
+        heroSwitching = false;
+      }, 450);
+    }
+    heroVideo.addEventListener("playing", function () { heroFails = 0; heroSwitching = false; });
+    heroVideo.addEventListener("ended", heroNext);
+    heroVideo.addEventListener("error", function () {
+      heroFails++;
+      heroSwitching = false;
+      if (heroFails >= heroClips.length) { heroVideo.pause(); heroFade(true); return; }
+      heroNext();
+    });
+    if (heroPause) {
+      heroPause.addEventListener("click", function () {
+        if (heroVideo.paused) {
+          heroPausedByUser = false;
+          heroFails = 0;
+          heroPlay();
+        } else {
+          heroPausedByUser = true;
+          heroVideo.pause();
+          heroButton(false);
+        }
+      });
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) heroVideo.pause();
+      else if (heroAllowed()) heroPlay();
+    });
+    if ("IntersectionObserver" in window) {
+      var heroObs = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { if (heroAllowed()) heroPlay(); }
+        else heroVideo.pause();
+      }, { threshold: 0.05 });
+      heroObs.observe(heroVideo);
+    }
+    document.addEventListener("cropadvisory:lowdata", function () {
+      if (localStorage.getItem("lowData") === "1") { heroVideo.pause(); }
+      else if (heroAllowed()) heroPlay();
+    });
+    heroPlay();
+  }
 
   // Offline support: cache the app shell/assets with a service worker.
   if ("serviceWorker" in navigator) {

@@ -12,6 +12,7 @@ __pycache__/
 *.html
 includes/config.php
 uploads/
+video/
 data/Crop_recommendation.csv
 supabase/
 scripts/

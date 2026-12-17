@@ -8,3 +8,6 @@ uploads/*.jpg
 
 .vercel
 .env*
+
+# Raw source videos (compressed landing clips live in assets/video/)
+video/

@@ -15,7 +15,7 @@ $profiles = kaggle_profiles_data();
 <title>Crop Library — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -56,6 +56,6 @@ $profiles = kaggle_profiles_data();
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
