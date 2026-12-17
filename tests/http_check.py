@@ -1,0 +1,168 @@
+"""HTTP flow checks for CropAdvisory (stdlib only).
+
+Run against local PHP server:   python tests/http_check.py
+Run against a deployment:       BASE_URL=https://<url> python tests/http_check.py
+Requires the demo/tech accounts to exist in the target database.
+"""
+import http.cookiejar
+import os
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+BASE = os.environ.get("BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+ROOT = Path(__file__).resolve().parent.parent
+FAILED = []
+
+
+def check(name, ok, detail=""):
+    if ok:
+        print(f"PASS {name}")
+    else:
+        print(f"FAIL {name}" + (f" ({detail})" if detail else ""))
+        FAILED.append(name)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def make_client():
+    jar = http.cookiejar.CookieJar()
+    follow = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    raw = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), NoRedirect())
+    return follow, raw
+
+
+def get(follow, path):
+    with follow.open(BASE + path) as r:
+        return r.status, r.read().decode("utf-8", "replace")
+
+
+def post_raw(raw, path, data):
+    body = urllib.parse.urlencode(data, doseq=True).encode()
+    req = urllib.request.Request(BASE + path, data=body, method="POST")
+    try:
+        r = raw.open(req)
+        return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read().decode("utf-8", "replace")
+
+
+def csrf_from(html):
+    m = re.search(r'name="csrf_token" value="([^"]+)"', html)
+    return m.group(1) if m else ""
+
+
+def login(raw, identifier, password):
+    status, html = None, ""
+    jar_opener = raw
+    # fetch login page with the shared jar via raw opener (200 expected)
+    try:
+        with jar_opener.open(BASE + "/login.php") as r:
+            status, html = r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        status, html = e.code, e.read().decode("utf-8", "replace")
+    token = csrf_from(html)
+    code, headers, _ = post_raw(raw, "/login.php",
+                                {"csrf_token": token, "identifier": identifier,
+                                 "password": password, "next": "app.php"})
+    loc = headers.get("Location", headers.get("location", ""))
+    return code, loc
+
+
+def record_count():
+    code = (
+        "require 'includes/db.php'; $p = db_pdo(); "
+        "echo $p ? $p->query('SELECT COUNT(*) FROM advisory_records')->fetchColumn() : '0';"
+    )
+    out = subprocess.run(["php", "-r", code], cwd=str(ROOT), capture_output=True, text=True)
+    return int(out.stdout.strip() or "0")
+
+
+def cleanup(record_id):
+    if not record_id:
+        return
+    code = (
+        "require 'includes/db.php'; $p = db_pdo(); if ($p) {"
+        f"$p->prepare('DELETE FROM advisory_records WHERE id = ?')->execute([{int(record_id)}]);"
+        f"$p->prepare(\"DELETE FROM notifications WHERE message LIKE ?\")->execute(['%advisory #{int(record_id)}:%']);"
+        "}"
+    )
+    subprocess.run(["php", "-r", code], cwd=str(ROOT), capture_output=True, text=True)
+
+
+def main():
+    follow, raw = make_client()
+    code, loc = login(raw, "demo", "demo1234")
+    check("demo login redirects to app.php", code == 302 and "app.php" in loc, f"{code} {loc}")
+
+    # 1. Valid advisory POST -> PRG redirect to app.php?record=<id>#results
+    _, page = get(follow, "/app.php")
+    token = csrf_from(page)
+    before = record_count()
+    created_id = None
+    try:
+        data = {
+            "csrf_token": token, "farmer_name": "HTTP Test", "crop": "rice",
+            "stage": "vegetative", "soil": "clay", "season": "wet", "water": "high",
+            "problem": "none", "area_ha": "1", "province": "Quezon", "city": "Lucena",
+            "barangay": "Test",
+        }
+        code, headers, _ = post_raw(raw, "/app.php", data)
+        loc = headers.get("Location", headers.get("location", ""))
+        m = re.search(r"app\.php\?record=(\d+)#results", loc)
+        check("valid advisory POST redirects to app.php?record=<id>#results",
+              code == 302 and bool(m), f"{code} {loc}")
+        if m:
+            created_id = int(m.group(1))
+            after = record_count()
+            check("POST created exactly one record", after == before + 1, f"{before} -> {after}")
+
+            status, result_html = get(follow, f"/app.php?record={created_id}")
+            check("record view returns 200 with #results", status == 200 and 'id="results"' in result_html)
+            rank_rows = len(re.findall(r'class="rank-row', result_html))
+            check("record view shows 8 ranking rows", rank_rows == 8, str(rank_rows))
+            check("record view shows saved flash", "Saved as advisory record #" in result_html)
+            check("record view shows farmer name", "HTTP Test" in result_html)
+
+            status2, _ = get(follow, f"/app.php?record={created_id}")
+            check("refresh does not create duplicate records", record_count() == after and status2 == 200)
+
+        # 2. Invalid area -> 200 with accessible error summary linking #area_ha
+        bad = dict(data)
+        bad["area_ha"] = "0"
+        code, _, bad_html = post_raw(raw, "/app.php", bad)
+        check("invalid area returns 200 (no redirect)", code == 200, str(code))
+        check("error summary has role=alert", 'class="error-summary"' in bad_html and 'role="alert"' in bad_html)
+        check("error summary links #area_ha", 'href="#area_ha"' in bad_html)
+        check("invalid area does not create record", record_count() == (before + (1 if created_id else 0)))
+    finally:
+        cleanup(created_id)
+
+    # 3. Another user cannot open the record
+    if created_id:
+        jar2 = http.cookiejar.CookieJar()
+        follow2 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar2))
+        raw2 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar2), NoRedirect())
+        c2, loc2 = login(raw2, "tech", "tech1234")
+        if c2 == 302:
+            _, other_html = get(follow2, f"/app.php?record={created_id}")
+            check("other account gets 'Record not found'", "Record not found" in other_html)
+            check("other account sees no record data", "HTTP Test" not in other_html)
+        else:
+            check("tech login works", False, f"{c2} {loc2}")
+    else:
+        check("other account gets 'Record not found'", False, "no record created to test")
+
+    print(f"\n{'PASS' if not FAILED else 'FAIL'}: {len(FAILED)} failed")
+    sys.exit(0 if not FAILED else 1)
+
+
+if __name__ == "__main__":
+    main()
