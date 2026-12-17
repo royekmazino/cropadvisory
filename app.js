@@ -173,25 +173,37 @@
     if (!out) return;
     hidePlaceholder();
     var c = d.crop;
+    var rank = (d.ranking || []).map(function (r, i) {
+      var top = i === 0 ? " top" : "";
+      var chosen = r.code === d.crop_key ? " is-chosen" : "";
+      return '<div class="rank-row' + chosen + '"><span class="rank-name">' + esc(r.name) +
+        (r.code === d.crop_key ? ' <small>(chosen)</small>' : '') + '</span>' +
+        '<span class="rank-track" aria-hidden="true"><span class="rank-fill' + top + '" style="width:' +
+        r.score + '%"></span></span><span class="rank-score">' + r.score +
+        '</span><span class="rank-rating">' + esc(r.rating) + '</span></div>';
+    }).join("");
     out.innerHTML =
-      '<section class="card"><h2>Advisory for ' + esc(c.name) + ' — ' + esc(d.stage_label) + "</h2>" +
-      '<div class="kv">' +
-      "<div><b>Season</b>" + esc(c.season) + "</div>" +
-      "<div><b>Harvest</b>" + esc(c.harvest_days) + "</div>" +
-      "<div><b>Soil pH</b>" + esc(c.ph) + "</div>" +
-      "<div><b>Water</b>" + esc(c.water) + "</div>" +
-      "<div><b>Spacing</b>" + esc(c.spacing) + "</div>" +
-      "<div><b>Fertilizer this stage</b>N " + d.fertilizer_kg_this_stage.N + " kg · P₂O₅ " +
-      d.fertilizer_kg_this_stage.P + " kg · K₂O " + d.fertilizer_kg_this_stage.K + " kg</div></div>" +
-      "<p><b>Stage:</b> " + esc(d.stage_advice) + "</p>" +
-      "<p><b>Soil:</b> " + esc(d.soil_advice) + "</p>" +
-      "<p><b>Season:</b> " + esc(d.season_advice) + "</p>" +
-      "<p><b>Problem:</b> " + esc(d.problem_advice) + "</p>" +
-      "<p><b>Pests:</b> " + esc(c.pests.join(", ")) + "</p>" +
-      "<p><b>Diseases:</b> " + esc(c.diseases.join(", ")) + "</p>" +
-      "<p><b>Tips:</b> " + esc(c.tips.join(" · ")) + "</p>" +
-      "<p class='hint'>" + esc(d.fertilizer_note) + "</p>" +
-      '<p class="no-print"><button type="button" class="btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Print / save this advisory</button></p></section>';
+      '<section class="card result-card" id="results" tabindex="-1" aria-labelledby="results-title">' +
+      '<div class="result-head"><div><h2 id="results-title">Advisory for ' + esc(c.name) + '</h2>' +
+      '<p class="muted">' + esc(d.stage_label) + ' · ' + d.area_ha + ' ha</p></div>' +
+      '<div class="score-badge"><strong>' + d.chosen_score + '</strong><span>' + esc(d.chosen_rating) + '</span></div></div>' +
+      '<div class="kpi-row"><div class="kpi"><span>Nitrogen (N)</span><strong>' + d.fertilizer_kg_this_stage.N + ' kg</strong></div>' +
+      '<div class="kpi"><span>Phosphorus (P₂O₅)</span><strong>' + d.fertilizer_kg_this_stage.P + ' kg</strong></div>' +
+      '<div class="kpi"><span>Potassium (K₂O)</span><strong>' + d.fertilizer_kg_this_stage.K + ' kg</strong></div></div>' +
+      '<h3>Crop ranking for your conditions</h3><div class="rank-list">' + rank + '</div>' +
+      '<details class="advice-block" open><summary>Fertilizer advice</summary><p>' + esc(d.fertilizer_note) + '</p></details>' +
+      '<details class="advice-block" open><summary>Stage — ' + esc(d.stage_label) + '</summary><p>' + esc(d.stage_advice) + '</p></details>' +
+      '<details class="advice-block" open><summary>Soil</summary><p>' + esc(d.soil_advice) + '</p></details>' +
+      '<details class="advice-block" open><summary>Season</summary><p>' + esc(d.season_advice) + '</p></details>' +
+      '<details class="advice-block" open><summary>Problem</summary><p>' + esc(d.problem_advice) + '</p></details>' +
+      '<details class="advice-block" open><summary>Crop facts, pests, diseases and tips</summary>' +
+      '<p><b>Season:</b> ' + esc(c.season) + ' · <b>Harvest:</b> ' + esc(c.harvest_days) +
+      ' · <b>Soil pH:</b> ' + esc(c.ph) + ' · <b>Temp:</b> ' + esc(c.temperature) + '</p>' +
+      '<p><b>Water:</b> ' + esc(c.water) + ' · <b>Spacing:</b> ' + esc(c.spacing) + '</p>' +
+      '<p><b>Pests:</b> ' + esc(c.pests.join(", ")) + '</p>' +
+      '<p><b>Diseases:</b> ' + esc(c.diseases.join(", ")) + '</p>' +
+      '<p><b>Tips:</b> ' + esc(c.tips.join(" · ")) + '</p></details>' +
+      '<div class="result-actions no-print"><button type="button" class="btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Print / save this advisory</button></div></section>';
     if (window.lucide) window.lucide.createIcons();
     out.scrollIntoView({ behavior: "smooth" });
   }
@@ -339,17 +351,16 @@
     revealEls.forEach(function (el) { el.classList.add("revealed"); });
   }
 
-  // Page transition: fade/slide the current page out, then navigate.
-  // (Same-page anchors like "See How It Works" still smooth-scroll.)
-  document.querySelectorAll("a[href]").forEach(function (a) {
-    var href = a.getAttribute("href") || "";
-    if (!href || href.charAt(0) === "#" || a.target || a.hasAttribute("download")) return;
-    if (/^https?:\/\//i.test(href) && href.indexOf(location.host) === -1) return;
-    a.addEventListener("click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      document.body.classList.add("page-exit");
-      setTimeout(function () { window.location.href = a.href; }, 280);
-    });
-  });
+  // Focus the result after PRG redirect, or the error summary after a failed submit.
+  (function focusOnLoad() {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var results = document.getElementById("results");
+    if (results && location.hash === "#results") {
+      results.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      results.focus({ preventScroll: true });
+      return;
+    }
+    var errSummary = document.getElementById("error-summary");
+    if (errSummary) errSummary.focus();
+  })();
 })();
