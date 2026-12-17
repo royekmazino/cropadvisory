@@ -205,7 +205,7 @@ $areaText = $result !== null
 <title>Get an advisory — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="app.css?v=10">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -355,7 +355,8 @@ $areaText = $result !== null
               <button type="button" class="btn-secondary btn-sm" id="weather-btn"><i data-lucide="cloud-sun" aria-hidden="true"></i> Use city weather</button>
               <button type="button" class="btn-secondary btn-sm" id="presets-btn"><i data-lucide="flask-conical" aria-hidden="true"></i> Fill sample values</button>
             </div>
-            <p class="hint" id="weather-note">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
+            <p class="hint" id="weather-note" aria-live="polite">Weather from Open-Meteo (free, no key). Rainfall = next 7-day forecast total.</p>
+            <div class="weather-picks" id="weather-picks" hidden></div>
             <div class="grid mt-12">
               <div><label for="k-Nitrogen">Nitrogen N (kg/ha)</label><input id="k-Nitrogen" name="Nitrogen" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['Nitrogen']) ?>" placeholder="e.g. 90"<?= $errAttr('Nitrogen') ?>><?= $errMsg('Nitrogen') ?></div>
               <div><label for="k-phosphorus">Phosphorus P (kg/ha)</label><input id="k-phosphorus" name="phosphorus" type="number" step="any" min="0" max="500" inputmode="decimal" value="<?= h($kaggleValues['phosphorus']) ?>" placeholder="e.g. 42"<?= $errAttr('phosphorus') ?>><?= $errMsg('phosphorus') ?></div>
@@ -469,6 +470,6 @@ $areaText = $result !== null
   </div>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

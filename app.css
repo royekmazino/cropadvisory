@@ -306,6 +306,7 @@ form.inline-form{display:inline-flex;margin:0;padding:0;border:0;background:none
 .weather-row .grow{flex:1 1 190px;min-width:0}
 .weather-row button{flex:0 1 auto}
 .weather-row button.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+.weather-picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 
 /* ---------- Records / lists ---------- */
 .filter-form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:0 0 12px}

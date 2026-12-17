@@ -250,37 +250,141 @@
     });
   }
 
-  // Weather auto-fill via Open-Meteo (free, no API key): city -> temperature/humidity/rainfall.
+  // Weather auto-fill via Open-Meteo (free, no API key): PH city -> temperature/humidity/rainfall.
   var weatherBtn = document.getElementById("weather-btn");
   if (weatherBtn) {
-    weatherBtn.addEventListener("click", function () {
-      var cityEl = document.getElementById("k-city");
-      var note = document.getElementById("weather-note");
-      var city = cityEl ? cityEl.value.trim() : "";
-      if (!city) { alert("Type your city/municipality first (e.g. Lucena, Quezon)."); return; }
+    var weatherCity = document.getElementById("k-city");
+    var weatherNote = document.getElementById("weather-note");
+    var weatherPicks = document.getElementById("weather-picks");
+    var weatherBusy = false;
+
+    function setWeatherNote(msg) { if (weatherNote) weatherNote.textContent = msg; }
+    function weatherFetchJson(url) {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("weather service returned HTTP " + r.status);
+        return r.json();
+      }).then(function (d) {
+        if (d && d.error) throw new Error(d.reason || "weather service error");
+        return d;
+      });
+    }
+    // "Lucena, Quezon" -> Lucena; "San Fernando Pampanga" -> San Fernando Pampanga, then San Fernando.
+    function weatherCandidates(raw) {
+      var s = String(raw || "").replace(/\s+/g, " ").trim();
+      var first = s.split(",")[0];
+      var out = [];
+      function add(v) { v = String(v || "").replace(/^[,\s]+|[,\s]+$/g, ""); if (v && out.indexOf(v) === -1) out.push(v); }
+      add(s.indexOf(",") === -1 ? s : first);
+      add(first);
+      var words = first.split(" ");
+      for (var n = words.length - 1; n >= 2; n--) add(words.slice(0, n).join(" "));
+      return out;
+    }
+    function placeKey(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim().replace(/\s+city$/, "");
+    }
+    function findPlaces(raw) {
+      var cands = weatherCandidates(raw);
+      var i = 0;
+      function next() {
+        if (i >= cands.length) return Promise.resolve({ query: cands[0] || "", results: [] });
+        var q = cands[i++];
+        return weatherFetchJson("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) +
+            "&count=5&language=en&format=json&countryCode=PH")
+          .then(function (g) { return (g.results && g.results.length) ? { query: q, results: g.results } : next(); });
+      }
+      return next();
+    }
+    function clearWeatherPicks() {
+      if (weatherPicks) { weatherPicks.textContent = ""; weatherPicks.hidden = true; }
+    }
+    function renderWeatherPicks(intro, list) {
+      clearWeatherPicks();
+      setWeatherNote(intro);
+      if (!weatherPicks) return;
+      var seen = {};
+      list.slice(0, 4).forEach(function (loc) {
+        var label = loc.name + (loc.admin1 ? " — " + loc.admin1 : "");
+        if (seen[label]) return;
+        seen[label] = true;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-secondary btn-sm weather-pick";
+        b.textContent = label;
+        b.addEventListener("click", function () { runWeatherFetch(loc); });
+        weatherPicks.appendChild(b);
+      });
+      weatherPicks.hidden = false;
+    }
+    function fillWeather(loc, w) {
+      var temp = Math.round(w.current.temperature_2m * 10) / 10;
+      var humidity = Math.round(w.current.relative_humidity_2m);
+      var rain = Math.round((w.daily && w.daily.precipitation_sum || []).reduce(function (a, b) { return a + (b || 0); }, 0) * 10) / 10;
+      [["k-temperature", temp], ["k-humidity", humidity], ["k-rainfall", rain]].forEach(function (p) {
+        var el = document.getElementById(p[0]);
+        if (el) el.value = p[1];
+      });
+      setWeatherNote("Weather for " + loc.name + (loc.admin1 ? ", " + loc.admin1 : "") + ": " + temp + "°C, " + humidity +
+        "% humidity, " + rain + " mm rain over the next 7 days. N/P/K and pH still need a soil test (or Fill sample values).");
+    }
+    function runWeatherFetch(loc) {
+      weatherBusy = true;
       weatherBtn.disabled = true;
-      if (note) note.textContent = "Fetching weather for " + city + "…";
-      fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1&language=en&format=json")
-        .then(function (r) { return r.json(); })
-        .then(function (g) {
-          if (!g.results || !g.results.length) throw new Error("City not found. Try the city name only (e.g. Lucena).");
-          var loc = g.results[0];
-          var url = "https://api.open-meteo.com/v1/forecast?latitude=" + loc.latitude + "&longitude=" + loc.longitude +
-                    "&current=temperature_2m,relative_humidity_2m&daily=precipitation_sum&forecast_days=7&timezone=Asia%2FManila";
-          return fetch(url).then(function (r) { return r.json(); }).then(function (w) {
-            function setVal(id, v) { var el = document.getElementById(id); if (el) el.value = v; }
-            setVal("k-temperature", Math.round(w.current.temperature_2m * 10) / 10);
-            setVal("k-humidity", Math.round(w.current.relative_humidity_2m));
-            var rain = (w.daily && w.daily.precipitation_sum || []).reduce(function (a, b) { return a + (b || 0); }, 0);
-            setVal("k-rainfall", Math.round(rain * 10) / 10);
-            if (note) note.textContent = "Weather for " + loc.name + " filled in. Rainfall = next 7-day forecast total (mm). N/P/K and pH still need a soil test (or use sample presets).";
-          });
-        })
-        .catch(function (err) {
-          if (note) note.textContent = "Weather fetch failed (" + err.message + "). You may be offline — use sample presets instead.";
-        })
-        .finally(function () { weatherBtn.disabled = false; });
+      clearWeatherPicks();
+      setWeatherNote("Fetching weather for " + loc.name + (loc.admin1 ? ", " + loc.admin1 : "") + "…");
+      var url = "https://api.open-meteo.com/v1/forecast?latitude=" + loc.latitude + "&longitude=" + loc.longitude +
+                "&current=temperature_2m,relative_humidity_2m&daily=precipitation_sum&forecast_days=7&timezone=Asia%2FManila";
+      return weatherFetchJson(url).then(function (w) {
+        if (!w || !w.current || typeof w.current.temperature_2m !== "number" || typeof w.current.relative_humidity_2m !== "number") {
+          throw new Error("unexpected weather reply");
+        }
+        fillWeather(loc, w);
+      }).catch(function (err) {
+        setWeatherNote("Weather fetch failed (" + err.message + "). Check your internet connection or use Fill sample values.");
+      }).then(function () { weatherBusy = false; weatherBtn.disabled = false; });
+    }
+    weatherBtn.addEventListener("click", function () {
+      if (weatherBusy) return;
+      var city = weatherCity ? weatherCity.value.trim() : "";
+      clearWeatherPicks();
+      if (!city) {
+        setWeatherNote("Type your city or municipality first (e.g. Lucena, Quezon).");
+        if (weatherCity) weatherCity.focus();
+        return;
+      }
+      weatherBusy = true;
+      weatherBtn.disabled = true;
+      setWeatherNote("Finding " + city + "…");
+      findPlaces(city).then(function (found) {
+        if (!found.results.length) {
+          setWeatherNote('No Philippine city or municipality found for "' + city + '". Try the place name only, e.g. Lucena.');
+          return;
+        }
+        var qKey = placeKey(found.query);
+        var matches = [];
+        var seen = {};
+        found.results.forEach(function (loc) {
+          if (placeKey(loc.name) !== qKey) return;
+          var id = loc.name + "|" + (loc.admin1 || "");
+          if (!seen[id]) { seen[id] = true; matches.push(loc); }
+        });
+        // Among same-named places, a lone "... City" entry is almost always the city people mean.
+        if (matches.length > 1) {
+          var cityMatches = matches.filter(function (loc) { return /\bcity$/i.test(loc.name); });
+          if (cityMatches.length === 1) matches = cityMatches;
+        }
+        if (matches.length === 1) return runWeatherFetch(matches[0]);
+        if (matches.length > 1) { renderWeatherPicks("Several places in the Philippines match “" + found.query + "”. Pick yours:", matches); return; }
+        renderWeatherPicks('No exact match for "' + city + '". Closest places — pick one:', found.results);
+      }).catch(function (err) {
+        setWeatherNote("Weather lookup failed (" + err.message + "). Check your internet connection or use Fill sample values.");
+      }).then(function () { weatherBusy = false; weatherBtn.disabled = false; });
     });
+    if (weatherCity) {
+      weatherCity.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); weatherBtn.click(); }
+      });
+    }
   }
 
   // Random Forest prediction (Python preview service /api/ml - demo page).
