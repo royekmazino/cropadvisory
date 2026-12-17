@@ -3,7 +3,7 @@
    Page navigations (private HTML) are never cached — always network. */
 var CACHE = 'cropadvisory-v2';
 var ASSETS = [
-  'app.css?v=6', 'app.js?v=6', 'assets/vendor/lucide.min.js', 'assets/fonts/fonts.css',
+  'app.css?v=7', 'app.js?v=7', 'assets/vendor/lucide.min.js', 'assets/fonts/fonts.css',
   'assets/fonts/plexsans.woff2', 'assets/fonts/plexmono-400.woff2', 'assets/fonts/plexmono-500.woff2',
   'assets/fonts/zillaslab-500.woff2', 'assets/fonts/zillaslab-600.woff2', 'assets/fonts/zillaslab-700.woff2',
   'assets/favicon.svg', 'assets/farmer-field.jpg', 'assets/video/hero-1.jpg'
