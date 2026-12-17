@@ -10,4 +10,4 @@ uploads/*.jpg
 .env*
 
 # Raw source videos (compressed landing clips live in assets/video/)
-video/
+/video/
