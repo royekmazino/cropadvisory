@@ -3,3 +3,5 @@ includes/config.php
 *.log
 .DS_Store
 __pycache__/
+.superpowers/
+uploads/*.jpg
