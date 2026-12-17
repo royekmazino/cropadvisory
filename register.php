@@ -35,12 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($dup->fetch()) {
                     $errors[] = 'That username or email is already registered. Please log in instead.';
                 } else {
-                    $ins = $pdo->prepare('INSERT INTO users (name, username, email, password_hash) VALUES (?, ?, ?, ?)');
-                    $ins->execute([
-                        $values['name'], $values['username'], $values['email'],
-                        password_hash($password, PASSWORD_DEFAULT),
-                    ]);
-                    login_session((int)$pdo->lastInsertId());
+                    $newId = db_insert_id($pdo,
+                        'INSERT INTO users (name, username, email, password_hash) VALUES (?, ?, ?, ?)',
+                        [$values['name'], $values['username'], $values['email'],
+                         password_hash($password, PASSWORD_DEFAULT)]);
+                    login_session($newId);
                     header('Location: app.php');
                     exit;
                 }
@@ -60,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title>Create account — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body class="auth-page">
 <div class="auth-shell">
@@ -102,6 +101,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 <footer>CropAdvisory · ICS106 Web Systems and Technologies project</footer>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

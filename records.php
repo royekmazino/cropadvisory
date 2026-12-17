@@ -27,25 +27,25 @@ $cities = [];
 $rows = [];
 if ($pdo !== null) {
     try {
+        $where = ['a.user_id = ?'];
+        $params = [$currentUser['id']];
         if ($q !== '') {
-            $stmt = $pdo->prepare(
-                "SELECT a.id, a.farmer_name, c.name AS crop_name, a.growth_stage, a.soil_type,
-                        a.season, a.area_ha, a.suitability_score, a.top_recommendation,
-                        a.status, a.created_at
-                 FROM advisory_records a JOIN crops c ON c.id = a.crop_id
-                 WHERE (a.farmer_name LIKE ? OR c.name LIKE ?) AND a.user_id = ? AND (? = '' OR a.city = ?)
-                 ORDER BY a.created_at DESC");
-            $stmt->execute(['%' . $q . '%', '%' . $q . '%', $currentUser['id'], $cityFilter, $cityFilter]);
-        } else {
-            $stmt = $pdo->prepare(
-                "SELECT a.id, a.farmer_name, c.name AS crop_name, a.growth_stage, a.soil_type,
-                        a.season, a.area_ha, a.suitability_score, a.top_recommendation,
-                        a.status, a.created_at
-                 FROM advisory_records a JOIN crops c ON c.id = a.crop_id
-                 WHERE a.user_id = ? AND (? = '' OR a.city = ?)
-                 ORDER BY a.created_at DESC");
-            $stmt->execute([$currentUser['id'], $cityFilter, $cityFilter]);
+            $where[] = '(LOWER(a.farmer_name) LIKE LOWER(?) OR LOWER(c.name) LIKE LOWER(?))';
+            $params[] = '%' . $q . '%';
+            $params[] = '%' . $q . '%';
         }
+        if ($cityFilter !== '') {
+            $where[] = 'a.city = ?';
+            $params[] = $cityFilter;
+        }
+        $stmt = $pdo->prepare(
+            "SELECT a.id, a.farmer_name, c.name AS crop_name, a.growth_stage, a.soil_type,
+                    a.season, a.area_ha, a.suitability_score, a.top_recommendation,
+                    a.status, a.created_at
+             FROM advisory_records a JOIN crops c ON c.id = a.crop_id
+             WHERE " . implode(' AND ', $where) . "
+             ORDER BY a.created_at DESC");
+        $stmt->execute($params);
         $rows = $stmt->fetchAll();
         try {
             $cs = $pdo->prepare("SELECT c.name AS crop, COUNT(*) AS n FROM advisory_records a JOIN crops c ON c.id = a.crop_id WHERE a.user_id = ? GROUP BY c.name ORDER BY n DESC");
@@ -69,7 +69,7 @@ if ($pdo !== null) {
 <title>Saved Advisories — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -159,6 +159,6 @@ if ($pdo !== null) {
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

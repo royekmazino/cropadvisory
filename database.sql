@@ -166,3 +166,20 @@ INSERT INTO advisory_records
   (crop_id, farmer_name, growth_stage, soil_type, season, water_availability, problem, area_ha, suitability_score, top_recommendation, notes)
 SELECT id, 'Sample Farmer', 'vegetative', 'clay', 'wet', 'high', 'none', 1.00, 100.0, 'Rice (Palay)', 'Demo record - safe to delete'
 FROM crops WHERE code = 'rice';
+
+-- DB-backed PHP sessions (serverless/Vercel: DB_SESSIONS=1) ----------------
+CREATE TABLE IF NOT EXISTS php_sessions (
+  id VARCHAR(128) NOT NULL PRIMARY KEY,
+  data MEDIUMBLOB NOT NULL,
+  last_activity INT UNSIGNED NOT NULL,
+  INDEX idx_sessions_activity (last_activity)
+) ENGINE=InnoDB;
+
+-- Diagnosis photos stored in DB (Vercel has no writable uploads/) ----------
+CREATE TABLE IF NOT EXISTS diagnosis_photos (
+  diagnosis_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  mime VARCHAR(40) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_diagphoto_diag FOREIGN KEY (diagnosis_id) REFERENCES diagnoses(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

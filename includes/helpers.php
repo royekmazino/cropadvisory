@@ -1,9 +1,22 @@
 <?php
 /** Small shared helpers: output encoding + CSRF protection. */
+date_default_timezone_set('Asia/Manila');
 if (session_status() === PHP_SESSION_NONE) {
+    $https = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? '') == 443)
+        || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+    if (getenv('DB_SESSIONS') === '1') {
+        require_once __DIR__ . '/db.php';
+        require_once __DIR__ . '/session_store.php';
+        $sessionPdo = db_pdo();
+        if ($sessionPdo !== null) {
+            session_set_save_handler(new DbSessionHandler($sessionPdo), true);
+        }
+    }
     session_start([
         'cookie_httponly' => true,   // JS cannot read the session cookie
         'cookie_samesite' => 'Lax',  // basic CSRF hardening
+        'cookie_secure'   => $https, // HTTPS-only cookie on Vercel
         'use_strict_mode' => true,   // reject uninitialized session ids
     ]);
 }

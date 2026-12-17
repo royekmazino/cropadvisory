@@ -20,7 +20,7 @@ $byCity = [];
 $userRows = [];
 if ($pdo !== null) {
     try {
-        $byCity = $pdo->query("SELECT COALESCE(NULLIF(city,''),'(not set)') AS city, COUNT(*) AS n FROM advisory_records GROUP BY city ORDER BY n DESC LIMIT 10")->fetchAll();
+        $byCity = $pdo->query("SELECT COALESCE(NULLIF(city,''),'(not set)') AS city, COUNT(*) AS n FROM advisory_records GROUP BY 1 ORDER BY n DESC LIMIT 10")->fetchAll();
         $userRows = $pdo->query('SELECT id, name, username, email, role, province, city, barangay, created_at FROM users ORDER BY created_at DESC')->fetchAll();
     } catch (PDOException $e) { $byCity = []; $userRows = []; }
 }
@@ -34,7 +34,7 @@ $maxCity = $byCity ? max(array_column($byCity, 'n')) : 1;
 <title>Admin / MAO — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -83,6 +83,6 @@ $maxCity = $byCity ? max(array_column($byCity, 'n')) : 1;
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

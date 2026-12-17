@@ -139,7 +139,6 @@ button svg.lucide,.btn svg.lucide{width:17px;height:17px;vertical-align:0}
 .btn-sm svg.lucide{width:15px;height:15px}
 .btn-lg{padding:13px 22px;font-size:1rem;border-radius:11px}
 .btn-block{width:100%}
-button:active,.btn:active{transform:translateY(1px)}
 button:disabled{opacity:.55;cursor:not-allowed}
 
 /* ---------- Forms ---------- */

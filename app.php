@@ -88,20 +88,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $fv->execute([$farmRaw, $currentUser['id']]);
                             if ($fv->fetch()) $farmId = $farmRaw;
                         }
-                        $ins = $pdo->prepare(
+                        $savedId = db_insert_id($pdo,
                             'INSERT INTO advisory_records
                              (crop_id, user_id, farm_id, province, city, barangay, farmer_name, growth_stage, soil_type, season,
                               water_availability, problem, area_ha, suitability_score, top_recommendation)
-                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-                        $ins->execute([
-                            $cropId, $currentUser['id'], $farmId,
-                            $location['province'], $location['city'], $location['barangay'],
-                            $v['data']['farmer_name'], $v['data']['stage'],
-                            $v['data']['soil'], $v['data']['season'], $v['data']['water'],
-                            $v['data']['problem'], $v['data']['area_ha'],
-                            $result['chosen_score'], $result['ranking'][0]['name'],
-                        ]);
-                        $savedId = (int)$pdo->lastInsertId();
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                            [
+                                $cropId, $currentUser['id'], $farmId,
+                                $location['province'], $location['city'], $location['barangay'],
+                                $v['data']['farmer_name'], $v['data']['stage'],
+                                $v['data']['soil'], $v['data']['season'], $v['data']['water'],
+                                $v['data']['problem'], $v['data']['area_ha'],
+                                $result['chosen_score'], $result['ranking'][0]['name'],
+                            ]);
                         create_notification($pdo, (int)$currentUser['id'],
                             'Check your ' . $result['crop']['name'],
                             'Follow-up check for your advisory #' . $savedId . ': inspect leaves and growth stage.',
@@ -206,7 +205,7 @@ $areaText = $result !== null
 <title>Get an advisory — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -470,6 +469,6 @@ $areaText = $result !== null
   </div>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

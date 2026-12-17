@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset(crop_catalog()[$crop])) $errors[] = 'Invalid crop.';
         if ($symptoms === []) $errors[] = 'Select at least one symptom you can see.';
 
-        $photoRel = ''; $colorStats = '';
+        $photoRel = ''; $colorStats = ''; $photoTmp = ''; $photoMime = ''; $photoExt = ''; $photoBytes = null;
         if (isset($_FILES['photo']) && ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             $file = $_FILES['photo'];
             if ($file['error'] !== UPLOAD_ERR_OK) {
@@ -84,26 +84,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($info === false || !isset($mimeMap[$info['mime']])) {
                     $errors[] = 'Please upload a JPG, PNG, or WEBP photo.';
                 } else {
-                    $dir = __DIR__ . '/uploads';
-                    if (!is_dir($dir)) mkdir($dir, 0755, true);
-                    $fname = bin2hex(random_bytes(10)) . '.' . $mimeMap[$info['mime']];
-                    if (move_uploaded_file($file['tmp_name'], $dir . '/' . $fname)) {
-                        $photoRel = 'uploads/' . $fname;
-                        $colorStats = analyze_photo_colors($dir . '/' . $fname);
+                    $photoTmp = $file['tmp_name'];
+                    $photoMime = $info['mime'];
+                    $photoExt = $mimeMap[$info['mime']];
+                    $colorStats = analyze_photo_colors($photoTmp); // '' when GD is unavailable (e.g. Vercel)
+                    $raw = @file_get_contents($photoTmp);
+                    if ($raw === false) {
+                        $errors[] = 'Could not read the uploaded photo.';
                     } else {
-                        $errors[] = 'Could not save the uploaded photo.';
+                        $photoBytes = $raw;
                     }
                 }
             }
         }
         if ($errors === [] && $pdo !== null) {
             $suggestion = diagnose_suggestion($crop, $symptoms, $colorStats);
+            // Legacy local copy (uploads/ is not writable on Vercel; DB blob is the source of truth).
+            $isVercel = getenv('VERCEL') !== false && getenv('VERCEL') !== '';
+            if ($photoBytes !== null && !$isVercel) {
+                $dir = __DIR__ . '/uploads';
+                if (is_dir($dir) || @mkdir($dir, 0755, true)) {
+                    $fname = bin2hex(random_bytes(10)) . '.' . $photoExt;
+                    if (@move_uploaded_file($photoTmp, $dir . '/' . $fname)) {
+                        $photoRel = 'uploads/' . $fname;
+                    }
+                }
+            }
             try {
-                $ins = $pdo->prepare('INSERT INTO diagnoses (user_id, crop_code, symptoms, description, photo_path, color_stats, suggestion)
-                                       VALUES (?, ?, ?, ?, ?, ?, ?)');
-                $ins->execute([$currentUser['id'], $crop, implode(',', $symptoms), $description, $photoRel, $colorStats, $suggestion]);
+                $diagId = db_insert_id($pdo,
+                    'INSERT INTO diagnoses (user_id, crop_code, symptoms, description, photo_path, color_stats, suggestion)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)',
+                    [$currentUser['id'], $crop, implode(',', $symptoms), $description, $photoRel, $colorStats, $suggestion]);
+                if ($photoBytes !== null && $photoBytes !== '') {
+                    try {
+                        db_photo_store($pdo, $diagId, $photoMime, $photoBytes);
+                    } catch (PDOException $e) {
+                        error_log('CropAdvisory photo store failed: ' . $e->getMessage());
+                    }
+                }
                 $result = $suggestion;
-                $notice = 'Diagnosis saved #' . $pdo->lastInsertId() . '. A technician can also review your photo via Consultation.';
+                $notice = 'Diagnosis saved #' . $diagId . '. A technician can also review your photo via Consultation.';
             } catch (PDOException $e) {
                 error_log('CropAdvisory diagnosis insert failed: ' . $e->getMessage());
                 $errors[] = 'Could not save diagnosis. Please try again.';
@@ -114,9 +134,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $rows = [];
-if ($pdo !== null && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+if ($pdo !== null) {
     try {
-        $stmt = $pdo->prepare('SELECT * FROM diagnoses WHERE user_id = ? ORDER BY created_at DESC');
+        $stmt = $pdo->prepare(
+            'SELECT d.*, (SELECT COUNT(*) FROM diagnosis_photos dp WHERE dp.diagnosis_id = d.id) AS has_photo
+             FROM diagnoses d WHERE d.user_id = ? ORDER BY d.created_at DESC');
         $stmt->execute([$currentUser['id']]);
         $rows = $stmt->fetchAll();
     } catch (PDOException $e) { $rows = []; }
@@ -130,7 +152,7 @@ if ($pdo !== null && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
 <title>Diagnose Crop — CropAdvisory</title>
 <meta name="theme-color" content="#0f5a38">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body>
 <?php include __DIR__ . '/includes/nav.php'; ?>
@@ -180,7 +202,9 @@ if ($pdo !== null && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
         <p><b>Symptoms:</b> <?= h(str_replace(',', ', ', $d['symptoms'])) ?></p>
         <p><b>Description:</b> <?= h($d['description'] ?: '—') ?></p>
         <p><b>Suggestion:</b> <?= h($d['suggestion']) ?></p>
-        <?php if ($d['photo_path'] && is_file(__DIR__ . '/' . $d['photo_path'])): ?>
+        <?php if ((int)($d['has_photo'] ?? 0) > 0): ?>
+          <img class="photo" src="photo.php?id=<?= h($d['id']) ?>" alt="Uploaded leaf photo" loading="lazy">
+        <?php elseif ($d['photo_path'] && is_file(__DIR__ . '/' . $d['photo_path'])): ?>
           <img class="photo" src="<?= h($d['photo_path']) ?>" alt="Uploaded leaf photo" loading="lazy">
         <?php endif; ?>
       </div>
@@ -189,6 +213,6 @@ if ($pdo !== null && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
 </section>
 </main>
 <script src="assets/vendor/lucide.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

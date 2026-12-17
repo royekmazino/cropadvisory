@@ -4,6 +4,7 @@ Run against local PHP server:   python tests/http_check.py
 Run against a deployment:       BASE_URL=https://<url> python tests/http_check.py
 Requires the demo/tech accounts to exist in the target database.
 """
+import base64
 import http.cookiejar
 import os
 import re
@@ -12,6 +13,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:8000").rstrip("/")
@@ -97,6 +99,44 @@ def cleanup(record_id):
     subprocess.run(["php", "-r", code], cwd=str(ROOT), capture_output=True, text=True)
 
 
+def php_run(code):
+    r = subprocess.run(["php", "-r", "chdir('" + str(ROOT).replace("\\", "/") + "'); " + code],
+                       capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def cleanup_diagnosis(diag_id):
+    if not diag_id:
+        return
+    photo_path = php_run("require 'includes/db.php'; $p = db_pdo(); "
+                         "$s = $p->prepare('SELECT photo_path FROM diagnoses WHERE id = ?'); $s->execute([%d]); "
+                         "echo (string)$s->fetchColumn();" % int(diag_id))
+    if photo_path and (ROOT / photo_path).is_file():
+        (ROOT / photo_path).unlink()
+    php_run("require 'includes/db.php'; $p = db_pdo(); if ($p) { "
+            "try { $p->prepare('DELETE FROM diagnosis_photos WHERE diagnosis_id = ?')->execute([%d]); } catch (Throwable $e) {} "
+            "$p->prepare('DELETE FROM diagnoses WHERE id = ?')->execute([%d]); }" % (int(diag_id), int(diag_id)))
+
+
+def multipart(fields, file_field, filename, content_type, content):
+    boundary = "----cropadvisorytest"
+    out = b""
+    for k, v in fields:
+        out += ("--" + boundary + "\r\n").encode()
+        out += ('Content-Disposition: form-data; name="%s"\r\n\r\n' % k).encode()
+        out += str(v).encode("utf-8") + b"\r\n"
+    out += ("--" + boundary + "\r\n").encode()
+    out += ('Content-Disposition: form-data; name="%s"; filename="%s"\r\n' % (file_field, filename)).encode()
+    out += ("Content-Type: %s\r\n\r\n" % content_type).encode()
+    out += content + b"\r\n"
+    out += ("--" + boundary + "--\r\n").encode()
+    return out, "multipart/form-data; boundary=" + boundary
+
+
+PNG_1PX = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2n0sAAAAASUVORK5CYII=")
+
+
 def main():
     follow, raw = make_client()
     code, loc = login(raw, "demo", "demo1234")
@@ -159,6 +199,47 @@ def main():
             check("tech login works", False, f"{c2} {loc2}")
     else:
         check("other account gets 'Record not found'", False, "no record created to test")
+
+    # 4. Diagnosis photo upload -> stored in DB -> photo.php serves it to owner only
+    diag_id = None
+    temp_user = "phototest_" + uuid.uuid4().hex[:8]
+    try:
+        _, diag_page = get(follow, "/diagnose.php")
+        token = csrf_from(diag_page)
+        body, ctype = multipart({
+            "csrf_token": token, "crop_code": "rice", "description": "HTTP photo test",
+            "symptoms[]": "yellowing",
+        }.items(), "photo", "leaf.png", "image/png", PNG_1PX)
+        req = urllib.request.Request(BASE + "/diagnose.php", data=body,
+                                     headers={"Content-Type": ctype}, method="POST")
+        page = raw.open(req).read().decode("utf-8", "replace")
+        check("diagnosis POST saves photo", "Diagnosis saved #" in page)
+        diag_id = int(php_run("require 'includes/db.php'; $p = db_pdo(); "
+                              "echo (int)$p->query(\"SELECT MAX(id) FROM diagnoses WHERE description = 'HTTP photo test'\")->fetchColumn();") or "0")
+        check("diagnosis row created", diag_id > 0, str(diag_id))
+        if diag_id:
+            with follow.open(BASE + f"/photo.php?id={diag_id}") as r:
+                served = r.read()
+                ct = r.headers.get("Content-Type", "")
+            check("photo.php returns uploaded bytes to owner", served == PNG_1PX and ct.startswith("image/png"), ct)
+            # Non-staff second account must get 404.
+            ph = php_run("echo password_hash('testpass123', PASSWORD_DEFAULT);")
+            uid = php_run("require 'includes/db.php'; $p = db_pdo(); "
+                          "$s = $p->prepare('INSERT INTO users (name, username, email, password_hash) VALUES (?, ?, ?, ?)'); "
+                          f"$s->execute(['Photo Test', '{temp_user}', '{temp_user}@example.test', '{ph}']); echo $p->lastInsertId();")
+            jar3 = http.cookiejar.CookieJar()
+            f3 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar3))
+            r3 = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar3), NoRedirect())
+            login(r3, temp_user, "testpass123")
+            try:
+                with f3.open(BASE + f"/photo.php?id={diag_id}") as r:
+                    code3 = r.status
+            except urllib.error.HTTPError as e:
+                code3 = e.code
+            check("photo.php returns 404 to another farmer", code3 == 404, str(code3))
+            php_run("require 'includes/db.php'; $p = db_pdo(); $p->prepare('DELETE FROM users WHERE id = ?')->execute([%d]);" % int(uid or 0))
+    finally:
+        cleanup_diagnosis(diag_id)
 
     print(f"\n{'PASS' if not FAILED else 'FAIL'}: {len(FAILED)} failed")
     sys.exit(0 if not FAILED else 1)
