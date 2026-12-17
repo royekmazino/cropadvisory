@@ -14,13 +14,13 @@ if ($pdo !== null) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Market Prices — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
 <body>
 <header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="chart-column"></i> <?= h(t('nav_prices')) ?></p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
-<main class="wrap">
+<main id="main" class="wrap">
   <div class="notice"><i data-lucide="info"></i> Prices shown are <strong>sample/reference values</strong> seeded for this student prototype (weekly trend illustration). Before selling, confirm today's actual price at your local public market / DA price monitoring.</div>
   <?php if ($byCrop === []): ?>
     <section class="card"><p class="hint">No price data yet. Import <code>database.sql</code> / <code>database_features.sql</code> to seed market prices.</p></section>

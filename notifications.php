@@ -31,13 +31,13 @@ if ($pdo !== null) {
 $today = date('Y-m-d');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notifications — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
 <body>
 <header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="bell"></i> <?= h(t('nav_notifications')) ?> &amp; reminders</p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
-<main class="wrap">
+<main id="main" class="wrap">
   <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
   <div class="notice"><i data-lucide="info"></i> In-app reminders are active. <strong>SMS</strong> delivery is ready to wire to a provider (your mobile number is stored in <a href="settings.php">Settings</a>) but needs an SMS provider account/credits — not enabled in this prototype.</div>
 

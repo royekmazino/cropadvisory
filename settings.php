@@ -48,13 +48,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo !== null) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Settings — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
 <body>
 <header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><?= h(t('nav_settings')) ?></p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
-<main class="wrap">
+<main id="main" class="wrap">
   <?php foreach ($errors as $e): ?><div class="error"><?= h($e) ?></div><?php endforeach; ?>
   <?php if ($notice !== ''): ?><div class="ok"><?= h($notice) ?></div><?php endif; ?>
 

@@ -365,3 +365,46 @@ tbody tr{transition:background .15s ease}
 .weather-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;margin-bottom:.65rem}
 .weather-row .grow{flex:1 1 200px;min-width:0}
 .weather-row button{flex:0 1 auto}
+
+/* ---------- Shared site nav ---------- */
+.skip-link{position:absolute;left:1rem;top:-60px;z-index:100;background:#fff;color:var(--green);padding:.55rem 1rem;border-radius:0 0 10px 10px;font-weight:700;text-decoration:none;transition:none}
+.skip-link:focus{top:0}
+#main{scroll-margin-top:70px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.site-nav{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;text-align:left;padding:.5rem 1rem;background:var(--green);box-shadow:0 3px 12px rgba(10,40,20,.2)}
+.site-nav a{color:#eaf5ec;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;margin:0;padding:.45rem .65rem;border-radius:999px;font-weight:600;font-size:.9rem;line-height:1.2}
+.site-nav a:hover{background:rgba(255,255,255,.14)}
+.site-nav a[aria-current="page"],.site-nav a[aria-current="true"]{background:rgba(255,255,255,.2);color:#fff}
+.site-nav .nav-brand{font-family:'Poppins','Inter',sans-serif;font-weight:800;font-size:1.08rem;color:#fff;padding:.35rem .5rem .35rem 0;margin-right:.35rem}
+.site-nav .nav-brand:hover{background:transparent}
+.nav-toggle{display:none;align-items:center;gap:.35rem;background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:.45rem .65rem;font-weight:600;box-shadow:none;margin-left:auto}
+.nav-toggle:hover{background:rgba(255,255,255,.14)}
+.nav-menu{display:flex;align-items:center;gap:.5rem;flex:1;flex-wrap:wrap}
+.nav-primary{display:flex;align-items:center;gap:.15rem;flex-wrap:wrap}
+.nav-more{position:relative}
+.nav-more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;color:#eaf5ec;padding:.45rem .65rem;border-radius:999px;font-weight:600;font-size:.9rem;line-height:1.2}
+.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more>summary:hover,.nav-more[open]>summary{background:rgba(255,255,255,.14)}
+.nav-more-menu{position:absolute;left:0;top:calc(100% + .35rem);z-index:60;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.4rem;display:grid;gap:.1rem;box-shadow:0 12px 28px rgba(20,83,45,.2)}
+.site-nav .nav-more-menu a{color:var(--ink);border-radius:8px;padding:.55rem .65rem;font-weight:600;justify-content:flex-start;width:100%}
+.site-nav .nav-more-menu a:hover{background:#eef5ec}
+.site-nav .nav-more-menu a[aria-current="page"]{background:#eef5ec;color:var(--green)}
+.nav-right{display:flex;align-items:center;gap:.35rem;margin-left:auto;flex-wrap:wrap}
+.nav-user{color:#ffe9a8;font-weight:700;display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .45rem;font-size:.9rem;white-space:nowrap;margin:0}
+.site-nav .lang-switch{display:inline-flex;gap:.1rem;margin:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.15rem}
+.site-nav .lang-switch a{padding:.3rem .55rem;font-size:.78rem;border-radius:999px;margin:0}
+@media(max-width:980px){
+  .nav-toggle{display:inline-flex}
+  .nav-menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--green);flex-direction:column;align-items:stretch;gap:.3rem;padding:.6rem .9rem 1rem;box-shadow:0 14px 26px rgba(0,0,0,.22);max-height:calc(100vh - 58px);overflow:auto;z-index:55}
+  .nav-menu.open{display:flex}
+  .nav-primary{flex-direction:column;align-items:stretch}
+  .site-nav .nav-primary>a,.nav-more>summary{display:flex;padding:.75rem .8rem;font-size:1rem;min-height:44px;border-radius:10px}
+  .nav-more{width:100%}
+  .nav-more-menu{position:static;min-width:0;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:none;margin-top:.2rem}
+  .site-nav .nav-more-menu a{color:#eaf5ec}
+  .site-nav .nav-more-menu a:hover{background:rgba(255,255,255,.12)}
+  .site-nav .nav-more-menu a[aria-current="page"]{background:rgba(255,255,255,.18);color:#fff}
+  .nav-right{margin-left:0;padding-top:.55rem;border-top:1px solid rgba(255,255,255,.18);width:100%}
+  .site-nav .lang-switch a{min-height:40px;display:inline-flex;align-items:center;padding:.45rem .75rem}
+  .site-nav .nav-logout{min-height:44px}
+}

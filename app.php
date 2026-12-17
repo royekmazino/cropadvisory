@@ -121,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <p><?= h(t('hero_sub')) ?></p>
 </header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
-<main class="wrap">
+<main id="main" class="wrap">
 
 <section class="stats-grid" aria-label="Project statistics">
   <div class="stat-card"><span class="stat-icon"><i data-lucide="sprout"></i></span><strong>8</strong><small>Core crops with full advisory</small></div>

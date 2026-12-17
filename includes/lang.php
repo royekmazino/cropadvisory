@@ -35,6 +35,9 @@ function t(string $key): string {
                 'email' => 'Email', 'password' => 'Password', 'confirm_password' => 'Confirm password',
                 'welcome_back' => 'Welcome back, farmer!',
                 'empty_result_heading' => 'Your recommended crops will appear here',
+                'skip_to_content' => 'Skip to content', 'nav_main' => 'Main navigation',
+                'nav_menu' => 'Menu', 'nav_more' => 'More', 'nav_farms' => 'My Farms',
+                'nav_language' => 'Language',
             ],
             'tl' => [
                 'nav_home' => 'Bahay', 'nav_advisory' => 'Kumuha ng Payo', 'nav_saved' => 'Naka-save na Payo',
@@ -57,6 +60,9 @@ function t(string $key): string {
                 'email' => 'Email', 'password' => 'Password', 'confirm_password' => 'Kumpirmahin ang password',
                 'welcome_back' => 'Maligayang pagbabalik, magsasaka!',
                 'empty_result_heading' => 'Ang iyong inirerekomendang pananim ay lalabas dito',
+                'skip_to_content' => 'Lumaktaw sa nilalaman', 'nav_main' => 'Pangunahing nabigasyon',
+                'nav_menu' => 'Menu', 'nav_more' => 'Higit pa', 'nav_farms' => 'Aking mga Bukid',
+                'nav_language' => 'Wika',
             ],
             'ceb' => [
                 'nav_home' => 'Balay', 'nav_advisory' => 'Pangayo og Tambag', 'nav_saved' => 'Na-save nga mga Tambag',
@@ -79,6 +85,9 @@ function t(string $key): string {
                 'email' => 'Email', 'password' => 'Password', 'confirm_password' => 'Kumpirmaha ang password',
                 'welcome_back' => 'Malipayong pagbalik, mag-uuma!',
                 'empty_result_heading' => 'Ang imong girekomendar nga tanim makita dinhi',
+                'skip_to_content' => 'Laktawi ang sulod', 'nav_main' => 'Panguna nga nabigasyon',
+                'nav_menu' => 'Menu', 'nav_more' => 'Dugang pa', 'nav_farms' => 'Akong mga Uma',
+                'nav_language' => 'Pinulongan',
             ],
         ];
     }

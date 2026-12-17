@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p>Login to your account</p></header>
 <nav><a href="index.php"><i data-lucide="house"></i> Home</a><a href="register.php">Create Account</a></nav>
-<main class="wrap"><div class="auth-wrap">
+<main id="main" class="wrap"><div class="auth-wrap">
   <?php if ($error !== ''): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
   <form method="post" action="login.php">
     <?= csrf_field() ?>

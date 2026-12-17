@@ -3,6 +3,30 @@
   "use strict";
   if (window.lucide) window.lucide.createIcons();
 
+  // ---- Responsive nav + More menu ----
+  var navToggle = document.getElementById("nav-toggle");
+  var navMenu = document.getElementById("nav-menu");
+  if (navToggle && navMenu) {
+    navToggle.addEventListener("click", function () {
+      var open = navMenu.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll("details.nav-more[open]").forEach(function (d) { d.open = false; });
+    if (navToggle && navMenu && navMenu.classList.contains("open")) {
+      navMenu.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+      navToggle.focus();
+    }
+  });
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll("details.nav-more[open]").forEach(function (d) {
+      if (!d.contains(e.target)) d.open = false;
+    });
+  });
+
   var soilHints = {
     loamy: "Loamy: good all-round soil.",
     clay: "Clay: holds water, drains poorly - raised beds help.",

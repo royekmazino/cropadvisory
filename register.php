@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p>Create your farmer account — it is saved permanently in the database</p></header>
 <nav><a href="index.php"><i data-lucide="house"></i> Home</a><a href="login.php">Login</a></nav>
-<main class="wrap"><div class="auth-wrap">
+<main id="main" class="wrap"><div class="auth-wrap">
   <?php foreach ($errors as $err): ?><div class="error"><?= h($err) ?></div><?php endforeach; ?>
   <form id="register-form" method="post" action="register.php">
     <?= csrf_field() ?>

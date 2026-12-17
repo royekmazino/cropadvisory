@@ -21,13 +21,13 @@ $MONTHS = ['Ja', 'Fe', 'Ma', 'Ap', 'My', 'Ju', 'Jl', 'Au', 'Se', 'Oc', 'No', 'De
 $nowMonth = (int)date('n');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Planting Calendar — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
 <body>
 <header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="calendar-days"></i> <?= h(t('nav_calendar')) ?></p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
-<main class="wrap">
+<main id="main" class="wrap">
   <section class="card">
     <h2>When to plant (Philippines)</h2>
     <p class="hint">Green cells = best planting months for each crop. Mango months mark flower-induction period (harvest usually Apr–Jun). Always adjust to your local rain onset and your Municipal Agriculture Office calendar. Current month highlighted.</p>

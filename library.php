@@ -8,13 +8,13 @@ $currentUser = require_login();
 $profiles = kaggle_profiles_data();
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h(current_lang()) ?>">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crop Library — CropAdvisory</title><link rel="stylesheet" href="app.css"></head>
 <body>
 <header><h1><i data-lucide="wheat"></i> CropAdvisory</h1><p><i data-lucide="library"></i> <?= h(t('nav_library')) ?></p></header>
 <?php include __DIR__ . '/includes/nav.php'; ?>
-<main class="wrap">
+<main id="main" class="wrap">
   <section class="card">
     <h2>All 22 crops in the dataset</h2>
     <p class="hint">Average conditions per crop computed from <code>data/Crop_recommendation.csv</code> (100 rows per crop): soil N/P/K (kg/ha), temperature (°C), humidity (%), soil pH, rainfall (mm). Use these ideal ranges when filling the soil-test section on the advisory form.</p>
